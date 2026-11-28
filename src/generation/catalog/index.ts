@@ -1,4 +1,5 @@
 import { dop } from "./dop";
+import { sogniDarkBeastKrea2V3 } from "./sogni";
 import { flux2 } from "./flux-2";
 import { flux3 } from "./flux-3";
 import { grokImagine2 } from "./grok-imagine-2";
@@ -17,6 +18,9 @@ import {
   kling3Turbo,
 } from "./kling-3";
 import { klingO1 } from "./kling-o1";
+import {kieSeedream,kieKling} from './kie';
+import { KIE_VIDEO_MODELS } from './kie-video';
+import { MUAPI_VIDEO_MODELS } from './muapi-video';
 import { klingO3 } from "./kling-o3";
 import { ltx25Fast } from "./ltx-2.5-fast";
 import { ltx25Pro } from "./ltx-2.5-pro";
@@ -40,6 +44,10 @@ import { LOCAL_MODELS } from "./local";
 export { LTX23_MODEL } from "./ltx23";
 
 export const MODELS: readonly ModelEntry[] = [
+  kieSeedream,
+  kieKling,
+  ...KIE_VIDEO_MODELS,
+  ...MUAPI_VIDEO_MODELS,
   ...LOCAL_MODELS,
   ...RUNPOD_MODELS,
   soul2,
@@ -80,6 +88,7 @@ export const MODELS: readonly ModelEntry[] = [
   grokImagineVideo15,
   pixverse6,
   dop,
+  sogniDarkBeastKrea2V3,
 ];
 
 export function getModel(id: string): ModelEntry {

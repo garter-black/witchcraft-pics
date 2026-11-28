@@ -11,14 +11,17 @@ import {
   type Identity,
   type IdentityView,
 } from "@/generation/identity";
-import { hasPlatformCredentials, submitGeneration } from "@/generation/actions";
+import { fetchKieHistory, fetchKieSession, hasPlatformCredentials, submitGeneration } from "@/generation/actions";
 import { MissingCredentialsError } from "@/generation/credentials";
+import { BackendShapeError } from "@/generation/errors";
 import { wipeClientState, completeScopeRemoval, resetPersistentStores, type WipeResult } from "@/generation/credential-scope";
 import { runExclusive } from "@/generation/storage-boundary";
 import { MODELS, getModel } from "@/generation/catalog";
 import type { Surface } from "@/generation/catalog";
 import type { Provider } from "@/generation/catalog/types";
-import { assemblePlane } from "@/generation/plane";
+import { assemblePlanes } from "@/generation/plane";
+import { videoIntentBlocked, videoIntentMessage } from "@/generation/video-guard";
+import type { GenerationPlane } from "@/generation/catalog";
 import type { GenerationStatus } from "@/generation/platform";
 import { POLL_DEADLINE_MS, stopWatching, watchRequest } from "@/generation/poll";
 import { useActive } from "@/generation/stores/active";
@@ -30,7 +33,7 @@ import { Exaggerator } from "@/witchcraft/exaggerator";
 import { GRAIN_URI, artFor } from "./artwork";
 import { Composer } from "./composer";
 import { fileNameFor, saveFile } from "./download";
-import { KeyModal } from "./key-modal";
+
 import { PlanControl, RendererBadge } from "./local-panel";
 import {
   useImagePrompt as useImagePromptStore,
@@ -45,7 +48,7 @@ import {
   type GalleryView,
 } from "./data";
 import { Gallery } from "./gallery";
-import { loadHistory, mergeHistory, replaceRequest, saveHistory, stepRun, type RunRecord } from "./history";
+import { loadHistory, loadUnattributedHistory, mergeHistory, recordFromServer, replaceRequest, saveHistory, stepRun, type RunRecord } from "./history";
 import { currentEpoch, epochCurrent } from "@/generation/credential-scope";
 import { onCredentialChange, notifyIdentityLogout, onIdentityLogout } from "@/generation/credential-events";
 import { CloseIcon, UndoIcon } from "./icons";
@@ -172,19 +175,25 @@ function failureText(status: GenerationStatus): string {
 
 function describeError(caught: unknown, provider: Provider = 'higgsfield'): string {
   const message = caught instanceof Error ? caught.message : String(caught);
+  /* A backend that answered with HTML or an empty body is a ROUTING fault, not a
+     permission one. Report it as itself: the old single sentence ("the studio
+     renderer is owner-restricted") sent the reader hunting for a key when the
+     real subject was a redirect or a missing route. */
+  if (caught instanceof BackendShapeError) return `Studio unavailable — ${message}`;
   if (caught instanceof MissingCredentialsError || message.includes("Missing platform key")) {
-    /* A visitor is never asked to bring the studio owner key. The local route
-       is owner-restricted, so an anonymous caller is pointed at /free-access,
-       not at owner credentials. Paid BYOK routes keep their own wording. */
+    /* The local renderer is the studio's OWN machine, so the thing that unlocks
+       it is the OWNER SESSION at /owner — not a provider signup. Pointing a
+       signed-out person at /free-access is exactly how a working upload path got
+       read as broken. Paid BYOK routes keep their own wording. */
     return provider === "local"
-      ? "The studio renderer is owner-restricted and is not open to visitors. Explore provider signup options on Free access."
+      ? "This model runs on the studio's own renderer and needs the owner session. Sign in with the owner key at /owner, or switch to a hosted model and use your own provider key."
       : "Add your platform key to generate.";
   }
   if (/not_enough_credits|insufficient.?credits/i.test(message)) {
     return "Your generation account needs more credits. Add credits in that provider console, then return here to generate.";
   }
   return provider === "local"
-    ? `Generation failed — ${message}. The studio renderer is owner-restricted; explore provider signup options on Free access.`
+    ? `Generation failed — ${message}. If this is the studio renderer, check the owner session at /owner.`
     : `Generation failed — ${message}. Try again; if it repeats, check the key in the sidebar.`;
 }
 
@@ -242,7 +251,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
      reports the provider key that Generate actually spends. */
   const [keyConfigured, setKeyConfigured] = useState(false);
   const [ownerConnected, setOwnerConnected] = useState(false);
-  const [keysOpen, setKeysOpen] = useState(false);
+
 
   /* ---------- identity (verified principal) ----------
 
@@ -783,9 +792,43 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
       try {
         const rows = await loadHistory(undefined, undefined, legacy ? undefined : principal);
         if (!live || !epochCurrent(startedAt)) return;
+        /* The gallery lives in this browser, so closing it (or signing in under
+           a fresh scope) used to look like the renders had been deleted, while
+           the owner page still showed every one of them. The account's finished
+           runs are read back from the worker and merged into the hydrated log,
+           so the gallery is restored rather than remembered. */
+        let merged = rows;
+        if (principal) {
+          const server = await fetchKieHistory();
+          if (!live || !epochCurrent(startedAt)) return;
+          const restored = server
+            .filter((row) => row.status === "completed" && row.results.length > 0)
+            .map(recordFromServer);
+          if (restored.length) merged = mergeHistory(rows, restored);
+
+          /* Runs made BEFORE accounts existed are unattributable by design, so a
+             normal scoped read refuses them - which left the owner unable to see
+             work that was only ever stored in this browser. The import is gated
+             on the worker's owner flag, so exactly one account may adopt them and
+             a second Google login never inherits someone else's history. */
+          try {
+            const session = await fetchKieSession();
+            if (!live || !epochCurrent(startedAt)) return;
+            if (session.admin) {
+              const older = await loadUnattributedHistory();
+              if (!live || !epochCurrent(startedAt)) return;
+              if (older.length) {
+                merged = mergeHistory(merged, older);
+                console.info(`[witchcraft-history] imported ${older.length} pre-account run(s)`);
+              }
+            }
+          } catch {
+            /* no owner flag: leave the archive alone rather than guess */
+          }
+        }
         // Commit the loaded rows AND raise hydration together, so the save
         // effect's first run always sees the hydrated cache, never an empty one.
-        setHistory((current) => mergeHistory(rows, current));
+        setHistory((current) => mergeHistory(merged, current));
       } catch {
         /* a denied store reads as empty */
       } finally {
@@ -846,7 +889,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
       const scopePrincipal = legacy ? undefined : principal;
       try {
         const status = await watchRequest(requestId, {
-          deadline: draft.createdAt + POLL_DEADLINE_MS,
+          deadline: draft.createdAt + (requestId.startsWith("kie:") ? 30 * 60_000 : POLL_DEADLINE_MS),
         });
         if (!alive.current || !epochCurrent(scopeEpoch)) return;
         const records = terminalRows(requestId, draft, status);
@@ -866,7 +909,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
       } catch (caught) {
         if (!alive.current || !epochCurrent(scopeEpoch)) return;
         const message = describeError(caught, provider);
-        if (message.includes("platform key")) setKeysOpen(true);
+
         setHistory((prev) => {
           const next = replaceRequest(prev, requestId, failedRows(requestId, expected, draft, message));
           void saveHistory(next, undefined, undefined, scopePrincipal);
@@ -906,28 +949,52 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
       setView(next);
       galleryRef.current?.scrollTo({ top: 0 });
       if (CROSS_VIEWS.has(next) || next === surface) return;
-      const first = MODELS.find((entry) => entry.surface === next);
-      if (first) setModel(first.id);
+      /* Only re-pick when the current model does not belong to the surface we
+         are moving to. The old code always jumped to the FIRST model of the
+         surface - which is Seedream, an image model - so every view switch
+         silently threw away the model the visitor had chosen. */
+      const current = getModel(useActive.getState().model);
+      if (useActive.getState().pinned) return;
+      if (current.surface !== next) {
+        const first = MODELS.find((entry) => entry.surface === next);
+        if (first) setModel(first.id);
+      }
     },
     [setModel, surface],
   );
 
   /* Presses do not wait on each other. A press snapshots its own plane, opens
      its own skeletons and keeps its own watch, so the composer is free the
-     moment the tiles appear and any number of runs can be in flight. */
+     moment the tiles appear and any number of runs can be in flight.
+
+     Video can hold several models, and every selected model is a real provider
+     request that costs real money, so each one gets its own plane, its own
+     skeletons and its own watch inside the same press. */
   const generate = useCallback(async () => {
     if (!keyConfigured) {
-      if (provider === "local") {
-        window.location.assign("/owner");
-        return;
-      }
-      setKeysOpen(true);
-      setError("Add your platform key to generate.");
+      setError('This model is not yet connected to the server. Your Google login is valid. No extra keys or passwords are required from you.');
       return;
     }
-    const plane = assemblePlane();
-    if (!plane.prompt.text.trim()) return;
+    const planes = assemblePlanes();
+    if (!planes.length || !planes[0]!.prompt.text.trim()) return;
+    /* Refuse a press that asks for video on a model that cannot take video.
+       Silently rendering an image instead is what sent a "recreate @video1"
+       prompt to seedream/5-flash-image-to-image and burned a credit. */
+    /* Diagnostic marker: proves what actually left the browser. If the tray shows
+       a video but this reports video:0, the loss is client-side and the worker's
+       "add a source video" is telling the truth. */
+    for (const plane of planes) {
+      const counts = { video: plane.media.video?.length ?? 0, start: plane.media.start?.length ?? 0, end: plane.media.end?.length ?? 0, reference: plane.media.reference?.length ?? 0 };
+      console.info("[witchcraft-generate] model=" + plane.model, "surface=" + (useActive.getState().surface), JSON.stringify(counts));
+    }
+    const blocked = planes.find((plane) => videoIntentBlocked(getModel(plane.model), plane));
+    if (blocked) {
+      setError(videoIntentMessage(getModel(blocked.model)));
+      return;
+    }
+    setError(null);
 
+    const pressOne = async (plane: GenerationPlane) => {
     const entry = getModel(plane.model);
     const ratio = ratioToCss(
       plane.settings.aspectRatio,
@@ -972,7 +1039,6 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
     /* Newest press on top, above whatever is still rendering from the last. */
     setRuns((prev) => [...pending, ...prev]);
     galleryRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-
     const runOne = async (slot: { skeletons: string[] }) => {
       // Capture the credential scope at the START of the submit. A submit that
       // was already in flight when the visitor logged out belongs to the
@@ -994,7 +1060,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
       } catch (caught) {
         if (!alive.current || !epochCurrent(scopeEpoch)) return;
         const message = describeError(caught, provider);
-        if (message.includes("platform key")) setKeysOpen(true);
+
         setError((prev) => prev ?? message);
       } finally {
         if (alive.current && epochCurrent(scopeEpoch)) {
@@ -1004,6 +1070,11 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
     };
 
     await Promise.all(slots.map(runOne));
+    };
+
+    /* One press, every selected model. They run together rather than in
+       sequence: a queue would make a four-model comparison cost four waits. */
+    await Promise.all(planes.map((plane) => pressOne(plane)));
   }, [keyConfigured, provider, resume, legacy, principal]);
 
   /* Reuse restores the whole plane the run was made from — model, its dials,
@@ -1208,9 +1279,15 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
      owner surface is /owner (route.ts readRoute -> "owner" -> OwnerAccess),
      so SIGN IN goes there. Identity-provider login remains available at its
      own entry point and is not what this button is for. */
+  /* v0.04 (30 Oct 2026): Google sign-in is now configured (Cloudflare Access app
+     "Witchcraft Studio sign-in (Google)" guards /auth/login on both hosts), so the
+     dead loop described above no longer exists. SIGN IN goes to Google whenever the
+     identity layer reports itself configured; only an unconfigured ("legacy")
+     deployment still falls back to the owner-key page. The owner key stays a
+     separate privilege at /owner. */
   const signIn = useCallback(() => {
-    window.location.assign("/owner");
-  }, []);
+    window.location.assign(identity && identity.status !== "legacy" ? loginUrl : "/owner");
+  }, [identity, loginUrl]);
 
   /* Sign out: (1) HIDE private surfaces and reset them SYNCHRONOUSLY first, so
      the previous account's private UI is not displayed during the awaited
@@ -1316,16 +1393,16 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
     }
   }, [signingOut]);
 
-  /* On the public studio, the local route has no visitor-facing key dialog:
-     the owner connects at /owner, and everyone else is pointed to their own
-     free provider. Only a real provider (RunPod/Higgsfield) opens a key modal. */
+  /* On the public studio, the local route has no visitor-facing key dialog: the
+     control that unlocks it is the OWNER SESSION, so it goes to /owner. It used
+     to send everyone to /free-access, which is the provider-signup page for
+     HOSTED models — a local model never uses a provider, so that destination was
+     simply wrong and made a working renderer look closed. /free-access is still
+     reached from the owner surface itself, where it is the right advice. Only a
+     real provider (RunPod/Higgsfield) opens a key modal. */
   const openKeys = useCallback(() => {
-    if (provider === "local") {
-      window.location.assign("/free-access");
-      return;
-    }
-    setKeysOpen(true);
-  }, [provider]);
+    setError('Google is the only account login. This model needs a server-side provider connection; you do not need to paste any key.');
+  }, []);
   /* Applying a plan replaces the words in the composer the visitor is actually
      typing in, so what they generate is what they were shown. */
   const applyPlanPrompt = useCallback(
@@ -1367,11 +1444,8 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
               <RendererBadge connected={keyConfigured} />
               {!keyConfigured && (
                 <p className="ohf-local-restricted" role="status">
-                  The studio renderer is owner-restricted and is not open to visitors.
-                  {" "}
-                  <a className="ohf-local-free" href="/free-access">
-                    Explore free provider signup options&nbsp;→
-                  </a>
+                  The local renderer requires an authorized owner Google account.
+                  No owner key or studio password is required.
                 </p>
               )}
             </div>
@@ -1391,6 +1465,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
             }
             authenticated={identity?.status === "authenticated"}
             ownerConnected={ownerConnected}
+            identityConfigured={identity?.status === "authenticated" || identity?.status === "anonymous"}
           />
 
           {/* Private surfaces (history grid, viewer, composer, media) stay
@@ -1484,28 +1559,6 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
             onDelete={() => {
               setViewerId(null);
               deleteRun(viewerItem);
-            }}
-          />
-        )}
-        {keysOpen && provider !== 'local' && (
-          <KeyModal
-            key={provider}
-            provider={provider}
-            configured={keyConfigured}
-            onClose={() => setKeysOpen(false)}
-            onSaved={() => {
-              /* Replacing a key IS a credential-scope change: the mutation
-                 boundary (savePlatformCredentials) already performed the
-                 awaited, reliable wipe and emitted the credential-change event
-                 before this resolves, and the subscription above resets the
-                 in-memory scope. This callback only reflects the key state. */
-              setKeyConfigured(true);
-              setKeysOpen(false);
-              setError(null);
-            }}
-            onCleared={() => {
-              /* clearPlatformCredentials ran the same boundary cleanup. */
-              setKeyConfigured(false);
             }}
           />
         )}

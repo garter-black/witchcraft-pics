@@ -2566,6 +2566,39 @@
   display: flex;
   justify-content: center;
 }
+/* Price and provider on the model row. Quiet on purpose: a row still has to
+   read as a name first, and a catalog of 27 models must not turn into a
+   shouting price list. Tabular numerals keep the estimates in a column. */
+.ohf-model-row-price {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--tx3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The balance strip. It sits above the list because a set of prices with no
+   reference to what is left is decoration, not a decision aid. */
+.ohf-picker-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--tx3);
+}
+.ohf-picker-balance-value {
+  color: var(--tx);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ohf-picker-balance-note {
+  margin-left: auto;
+  white-space: nowrap;
+}
 /* Nothing matched, so the panel keeps its height with nothing to put in it:
    the notice takes the middle of the empty frame rather than clinging to the
    count line with a blank plate underneath. */

@@ -2,7 +2,7 @@ import type { GenerationPlane } from "./catalog/types";
 import { ltx23TextToVideo, LTX_SIZES } from "./ltx23";
 import { h3Video, h3FramesForSeconds, H3_SIZES, type H3Mode } from "./h3";
 import { reactorSwap, characterSwap, imageEdit } from "./swap-edit";
-import { kreaGraph, fluxGraph } from "./photoreal";
+import { kreaGraph, darkbeastV3Krea2Graph, fluxGraph, mossGraph } from "./photoreal";
 import { resolveComfySeed } from "./seed";
 
 /** The only render engines this product will drive on the studio PC. Each one is
@@ -17,7 +17,10 @@ export type LocalPreset =
   | "h3-i2v"
   /* v0.02 - photoreal image models + swap/edit, verified against live ComfyUI */
   | "krea2-turbo"
+  | "darkbeast-v3-krea2"
   | "flux-schnell"
+  /* v0.03 - MOSS-Image, needs ComfyUI >= 0.42 */
+  | "moss-image"
   | "reactor-faceswap"
   | "character-ipadapter"
   | "image-edit";
@@ -25,7 +28,9 @@ export type LocalPreset =
 export const LOCAL_PRESETS: readonly LocalPreset[] = [
   "realvis-sdxl",
   "krea2-turbo",
+  "darkbeast-v3-krea2",
   "flux-schnell",
+  "moss-image",
   "reactor-faceswap",
   "character-ipadapter",
   "image-edit",
@@ -78,7 +83,9 @@ export function toComfyGraph(plane: GenerationPlane, preset: LocalPreset, startI
   if (preset === "character-ipadapter") return characterSwap(prompt, referenceUrl || (startImageUrl ?? ""), { seed });
   if (preset === "image-edit") return imageEdit(prompt, startImageUrl ?? "", { seed });
   if (preset === "krea2-turbo") return kreaGraph(prompt, seed, plane);
+  if (preset === "darkbeast-v3-krea2") return darkbeastV3Krea2Graph(prompt, seed, plane);
   if (preset === "flux-schnell") return fluxGraph(prompt, seed, plane);
+  if (preset === "moss-image") return mossGraph(prompt, seed, plane);
   if (preset === "h3-t2v" || preset === "h3-i2v") return h3Graph(plane, preset, prompt, seed, startImageUrl) as ComfyGraph;
   if (preset === "ltx23-t2v") return ltxGraph(plane, prompt, seed) as ComfyGraph;
   if (preset === "realvis-sdxl") return sdxlGraph(prompt, seed, plane);
@@ -151,19 +158,30 @@ function wanGraph(
     "8": { class_type: "VAELoader", inputs: { vae_name: WAN.vae } },
     "9": { class_type: "CLIPTextEncode", inputs: { text: `${prompt}\n${motion}`, clip: ["7", 0] } },
     "10": { class_type: "CLIPTextEncode", inputs: { text: STABLE_NEGATIVE, clip: ["7", 0] } },
-    "13": {
-      class_type: i2v ? "WanImageToVideo" : "WanTextToVideo",
-      inputs: {
-        width,
-        height,
-        length: frames,
-        batch_size: 1,
-        positive: ["9", 0],
-        negative: ["10", 0],
-        vae: ["8", 0],
-        ...(i2v ? { start_image: ["12", 0] } : {}),
-      },
-    },
+    /* v0.03 (30 Oct 2026, caught by scripts/preflight-graphs.ts against live ComfyUI):
+       there is NO "WanTextToVideo" node in any ComfyUI release, so the text-to-video
+       preset could never be accepted. Core ComfyUI's Wan T2V latent is
+       EmptyHunyuanLatentVideo, and the prompt conditioning goes straight to the
+       samplers. Image-to-video keeps WanImageToVideo, whose outputs are
+       (positive, negative, latent). */
+    "13": i2v
+      ? {
+          class_type: "WanImageToVideo",
+          inputs: {
+            width,
+            height,
+            length: frames,
+            batch_size: 1,
+            positive: ["9", 0],
+            negative: ["10", 0],
+            vae: ["8", 0],
+            start_image: ["12", 0],
+          },
+        }
+      : {
+          class_type: "EmptyHunyuanLatentVideo",
+          inputs: { width, height, length: frames, batch_size: 1 },
+        },
     "14": {
       class_type: "KSamplerAdvanced",
       inputs: {
@@ -177,9 +195,10 @@ function wanGraph(
         end_at_step: 2,
         return_with_leftover_noise: "enable",
         model: ["5", 0],
-        positive: ["13", 0],
-        negative: ["13", 1],
-        latent_image: ["13", 0],
+        positive: i2v ? ["13", 0] : ["9", 0],
+        negative: i2v ? ["13", 1] : ["10", 0],
+        /* v0.03: WanImageToVideo output 0 is CONDITIONING; the latent is output 2. */
+        latent_image: i2v ? ["13", 2] : ["13", 0],
       },
     },
     "15": {
@@ -195,8 +214,8 @@ function wanGraph(
         end_at_step: 4,
         return_with_leftover_noise: "disable",
         model: ["6", 0],
-        positive: ["13", 0],
-        negative: ["13", 1],
+        positive: i2v ? ["13", 0] : ["9", 0],
+        negative: i2v ? ["13", 1] : ["10", 0],
         latent_image: ["14", 0],
       },
     },

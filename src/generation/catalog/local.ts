@@ -19,7 +19,7 @@ export const LOCAL_MODELS: readonly ModelEntry[] = [
     id: "local-wan22-i2v",
     provider: "local",
     surface: "video",
-    label: "Wan 2.2 Animate — local GPU",
+    label: "Image to Video",
     roles: { start: 1 },
     settings: {
       preset: { type: "enum", values: ["wan22-i2v"], default: "wan22-i2v" },
@@ -33,7 +33,7 @@ export const LOCAL_MODELS: readonly ModelEntry[] = [
     id: "local-wan22-t2v",
     provider: "local",
     surface: "video",
-    label: "Wan 2.2 Motion — local GPU",
+    label: "Text to Video",
     roles: {},
     settings: {
       preset: { type: "enum", values: ["wan22-t2v"], default: "wan22-t2v" },
@@ -47,7 +47,7 @@ export const LOCAL_MODELS: readonly ModelEntry[] = [
     id: "local-realvis-sdxl",
     provider: "local",
     surface: "image",
-    label: "RealVis XL Photo — local GPU",
+    label: "Text to Image",
     roles: {},
     settings: {
       preset: { type: "enum", values: ["realvis-sdxl"], default: "realvis-sdxl" },
@@ -61,7 +61,7 @@ export const LOCAL_MODELS: readonly ModelEntry[] = [
     id: "local-krea2-turbo",
     provider: "local",
     surface: "image",
-    label: "Krea 2 Turbo Photo — local GPU",
+    label: "Text to Image (Krea 2)",
     roles: {},
     settings: {
       preset: { type: "enum", values: ["krea2-turbo"], default: "krea2-turbo" },
@@ -71,10 +71,39 @@ export const LOCAL_MODELS: readonly ModelEntry[] = [
     },
   },
   {
+    id: "local-darkbeast-v3-krea2",
+    provider: "local",
+    surface: "image",
+    label: "Text to Image (DarkBeast v3)",
+    roles: {},
+    settings: {
+      preset: { type: "enum", values: ["darkbeast-v3-krea2"], default: "darkbeast-v3-krea2" },
+      width: { type: "range", min: 512, max: 1344, step: 64, default: 768 },
+      height: { type: "range", min: 512, max: 1344, step: 64, default: 1024 },
+      seed,
+    },
+  },
+  /* v0.03 - MOSS-Image (OpenMOSS, Apache-2.0, Comfy-Org repack). Strongest local
+     model for legible in-image text. Needs ComfyUI >= 0.42 (CLIP type moss_image);
+     verified by a real 1024x1024 render on ComfyUI 0.43.1, 30 Oct 2026. */
+  {
+    id: "local-moss-image",
+    provider: "local",
+    surface: "image",
+    label: "Text to Image (MOSS)",
+    roles: {},
+    settings: {
+      preset: { type: "enum", values: ["moss-image"], default: "moss-image" },
+      width: { type: "range", min: 512, max: 1536, step: 64, default: 1024 },
+      height: { type: "range", min: 512, max: 1536, step: 64, default: 1024 },
+      seed,
+    },
+  },
+  {
     id: "local-flux-schnell",
     provider: "local",
     surface: "image",
-    label: "FLUX Schnell Photo — local GPU (unrestricted)",
+    label: "Text to Image (FLUX Schnell)",
     roles: {},
     settings: {
       preset: { type: "enum", values: ["flux-schnell"], default: "flux-schnell" },
@@ -87,7 +116,7 @@ export const LOCAL_MODELS: readonly ModelEntry[] = [
     id: "local-reactor-faceswap",
     provider: "local",
     surface: "image",
-    label: "Face Swap (ReActor) — local GPU",
+    label: "Face Swap",
     roles: { start: 1, reference: 1 },
     settings: {
       preset: { type: "enum", values: ["reactor-faceswap"], default: "reactor-faceswap" },
@@ -98,7 +127,7 @@ export const LOCAL_MODELS: readonly ModelEntry[] = [
     id: "local-character-ipadapter",
     provider: "local",
     surface: "image",
-    label: "Character Swap (IPAdapter) — local GPU",
+    label: "Character Reference",
     roles: { reference: 1 },
     settings: {
       preset: { type: "enum", values: ["character-ipadapter"], default: "character-ipadapter" },
@@ -111,7 +140,7 @@ export const LOCAL_MODELS: readonly ModelEntry[] = [
     id: "local-image-edit",
     provider: "local",
     surface: "image",
-    label: "Image Edit (inpaint-style) — local GPU",
+    label: "Inpaint Edit",
     roles: { start: 1 },
     settings: {
       preset: { type: "enum", values: ["image-edit"], default: "image-edit" },

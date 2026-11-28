@@ -1,0 +1,109 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - link "Pitch Black Industries" [ref=e3] [cursor=pointer]:
+      - /url: https://pitch.black.industries/
+    - generic [ref=e9]: 01 · Pitch Black Gallery
+    - navigation "Network" [ref=e10]:
+      - link "08 Garter · 18+" [ref=e11] [cursor=pointer]:
+        - /url: https://garter.black/
+      - link "02 Codes" [ref=e12] [cursor=pointer]:
+        - /url: https://witch.codes/
+      - link "Mirror · 05 Nightshade" [ref=e13] [cursor=pointer]:
+        - /url: https://sky.shadow.black/
+      - button "All eight" [ref=e14] [cursor=pointer]
+    - group "Sensory setting" [ref=e15]:
+      - button "Full" [pressed] [ref=e16] [cursor=pointer]
+      - button "Calm" [ref=e17] [cursor=pointer]
+      - button "Plain" [ref=e18] [cursor=pointer]
+  - main "Black Garter virtual office" [ref=e19]:
+    - generic "Playable virtual office. WASD to walk, drag to look, space to jump, Q to dash, V to switch camera view, C to swap shoulders. Use Directory to visit any domain." [ref=e20]
+    - generic:
+      - link "PITCH BLACK GALLERY THE VIRTUAL OFFICE" [ref=e21] [cursor=pointer]:
+        - /url: ./
+        - text: PITCH BLACK GALLERY
+        - generic [ref=e22]: THE VIRTUAL OFFICE
+      - generic [ref=e23]:
+        - button "DIRECTORY 20" [ref=e24] [cursor=pointer]
+        - link "GALLERY DIRECTORY ↗" [ref=e25] [cursor=pointer]:
+          - /url: gallery/
+        - link "THE PROFILE ↗" [ref=e26] [cursor=pointer]:
+          - /url: profile/
+        - link "CROSS THE STREET ↗" [ref=e27] [cursor=pointer]:
+          - /url: https://black.garter.app/
+        - button "Open controls and build information" [ref=e28] [cursor=pointer]: CONTROLS
+    - generic [ref=e29]:
+      - text: THE PANTHEON
+      - generic [ref=e30]: VISITOR / EXPLORE FREELY
+      - generic [ref=e31]: CONNECTING TO THE HALL
+    - region "THE PANTHEON.":
+      - paragraph: PITCH.BLACK.GALLERY / A WORLD WITHIN
+      - heading "THE PANTHEON." [level=1]: THEPANTHEON.
+      - paragraph: An immense shared hall. Twenty domains. The collection of neurodivergent companies.Choose a door. See what lies beyond.
+      - button "ENTER THE OFFICE ↗" [ref=e32] [cursor=pointer]:
+        - text: ENTER THE OFFICE
+        - generic [ref=e33]: ↗
+      - paragraph: WASD to move · X to walk / jog · Shift to run · V to switch view
+      - generic [ref=e34]:
+        - checkbox "ARRIVE WITH MUSIC Detonate / Pitch Black" [checked] [ref=e35]
+        - text: ARRIVE WITH MUSIC
+        - generic [ref=e36]: Detonate / Pitch Black
+    - generic [ref=e37]:
+      - button "Play spawn jukebox" [ref=e38] [cursor=pointer]: ▶
+      - generic [ref=e39]:
+        - text: SPAWN JUKEBOX
+        - paragraph [ref=e40]: DETONATE / PITCH BLACK
+        - generic [ref=e41]: Press play to start the room’s soundtrack.
+      - button "Next hype track" [ref=e42] [cursor=pointer]: ↗
+      - generic [ref=e43]:
+        - generic [ref=e44]: VOL
+        - slider "Music volume" [ref=e45]: "38"
+    - paragraph [ref=e46]: PUBLIC EXPLORATION · GOD PROFILES ARE VIEW ONLY
+  - link "3D CHARACTER SELECT ↓" [ref=e47] [cursor=pointer]:
+    - /url: "#character-select"
+  - generic [ref=e48]:
+    - generic [ref=e49]: CHARACTER SELECT · LIVE 3D STAGE
+    - heading "Choose who walks." [level=2] [ref=e50]: Choose whowalks.
+    - generic [ref=e51]:
+      - generic [ref=e52]:
+        - generic "Interactive 3D character preview" [ref=e53]
+        - generic:
+          - generic: LOADING 3D MODEL… DRAG TO ROTATE
+          - generic [ref=e54]:
+            - button "🔒 OWNER SIGN-IN (GOOGLE) ↗" [ref=e55] [cursor=pointer]
+            - link "ENTER 3D WORLD ↗" [ref=e56] [cursor=pointer]:
+              - /url: https://witchcraft.video/?world=1&char=huntress
+      - generic [ref=e57]:
+        - button "Huntress Guardian of the threshold · 433 joints" [ref=e58] [cursor=pointer]:
+          - generic [ref=e59]: Huntress
+          - generic [ref=e60]: Guardian of the threshold · 433 joints
+        - button "Huntress · Full Higher fidelity · 433 joints" [ref=e61] [cursor=pointer]:
+          - generic [ref=e62]: Huntress · Full
+          - generic [ref=e63]: Higher fidelity · 433 joints
+        - button "Graphite Artemis Studio figure · 163 joints" [ref=e64] [cursor=pointer]:
+          - generic [ref=e65]: Graphite Artemis
+          - generic [ref=e66]: Studio figure · 163 joints
+        - button "Selian Siren Rigged, three animations · 184 joints" [ref=e67] [cursor=pointer]:
+          - generic [ref=e68]: Selian Siren
+          - generic [ref=e69]: Rigged, three animations · 184 joints
+        - button "Dancing Butterfly Rigged, animated · 36 joints" [ref=e70] [cursor=pointer]:
+          - generic [ref=e71]: Dancing Butterfly
+          - generic [ref=e72]: Rigged, animated · 36 joints
+        - button "Eve · 7th Diving Suit Stellar Blade rig · 408 joints" [ref=e73] [cursor=pointer]:
+          - generic [ref=e74]: Eve · 7th Diving Suit
+          - generic [ref=e75]: Stellar Blade rig · 408 joints
+        - button "Invisible Woman Rigged, three animations · 356 joints" [ref=e76] [cursor=pointer]:
+          - generic [ref=e77]: Invisible Woman
+          - generic [ref=e78]: Rigged, three animations · 356 joints
+        - button "Andro-Eidos Mechanical frame · 269 joints" [ref=e79] [cursor=pointer]:
+          - generic [ref=e80]: Andro-Eidos
+          - generic [ref=e81]: Mechanical frame · 269 joints
+        - button "Lily · Stargazer Coat Atelier coat rig · 220 joints" [ref=e82] [cursor=pointer]:
+          - generic [ref=e83]: Lily · Stargazer Coat
+          - generic [ref=e84]: Atelier coat rig · 220 joints
+        - button "Sett Armored brawler, animated · 145 joints" [ref=e85] [cursor=pointer]:
+          - generic [ref=e86]: Sett
+          - generic [ref=e87]: Armored brawler, animated · 145 joints
+        - button "🔒 Sexy Patient Escape Owner-gated adult rig · Click to sign in (Google)" [ref=e88] [cursor=pointer]:
+          - generic [ref=e89]: 🔒 Sexy Patient Escape
+          - generic [ref=e90]: Owner-gated adult rig · Click to sign in (Google)
+    - paragraph [ref=e91]: Click any card to load and inspect its live 3D rig right here, or launch directly into the full 3D world with that guardian. Owner-only adult rigs remain hidden unless signed in as the estate owner and are gated at the Worker .glb asset layer.

@@ -24,6 +24,9 @@ const ORIGIN = "https://studio.test";
 const SESSION_SECRET = "session-secret-for-tests-only-long-enough-value";
 const BRIDGE = "bridge-hmac-value-for-tests";
 const OWNER_KEY = "owner-key-abcdefghijklmnop";
+/* Identity ON: local GPU submit is owner-only, so the fixture's principal must
+   be an allow-listed owner mailbox for the owner path to be reachable at all. */
+const OWNER_EMAIL = "hecate@witch.codes";
 // The bundle's JWKS resolver caches a key set per TEAM domain, so each test uses
 // its OWN team domain to guarantee a fresh resolver (and its own key). A shared
 // domain would make later tests reuse the first test's cached key set.
@@ -219,9 +222,9 @@ test("LOCAL ENQUEUE: a verified principal subject is STORED on the job (p_ not d
   const key = newKey("kL");
   const restore = withJwks([key]);
   try {
-    const { env, r2 } = makeEnv({ PLANNER_GO_API_KEY: "" });
+    const { env, r2 } = makeEnv({ PLANNER_GO_API_KEY: "", OWNER_GOOGLE_EMAILS: OWNER_EMAIL });
     const segA = "p_" + expectedSegment(ISSUER, "acct-A");
-    const tokenA = tokenFor(key, "acct-A");
+    const tokenA = tokenFor(key, "acct-A", { email: OWNER_EMAIL });
 
     // A valid local job body for a known local preset model. Local GPU submit is
     // OWNER-ONLY: identity alone is not spend privilege, so the owner cookie must

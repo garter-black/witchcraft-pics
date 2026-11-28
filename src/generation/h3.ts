@@ -129,7 +129,10 @@ export function h3Video(p: H3Params, mode: H3Mode, startImage?: string): H3Graph
         codec: "h264",
       },
     },
-    "16": { class_type: "SaveVideo", inputs: { video: ["15", 0], filename_prefix: prefix } },
+    /* v0.03 (30 Oct 2026): SaveVideo's `format` is a REQUIRED input in ComfyUI 0.37
+       and 0.43 alike; without it the graph is rejected before it runs. Same values
+       as the verified LTX 2.3 graph: auto container, keep CreateVideo's h264 stream. */
+    "16": { class_type: "SaveVideo", inputs: { video: ["15", 0], filename_prefix: prefix, format: "auto", codec: "auto" } },
   };
 
   if (mode === "h3-i2v") {

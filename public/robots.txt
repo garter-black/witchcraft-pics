@@ -1,0 +1,20 @@
+# Witchcraft studio.
+#
+# WHY THIS FILE EXISTS AS A STATIC ASSET: the studio's robots rules were written
+# in src/app/robots.ts, a Next.js App Router convention. This project builds with
+# `vite build`, which only copies public/ into dist/ — so the Next file was never
+# emitted, /robots.txt fell through to the SPA fallback and answered HTTP 200 with
+# HTML, and crawlers got a page instead of rules. A static file is what actually
+# ships. Keep the two in step, or delete the Next one.
+#
+# /owner is the private owner sign-in surface: it must not be discovered or
+# indexed. This is defence in depth, NOT authentication — the route's real check
+# is server-side (POST /api/credentials?provider=local).
+# /api/ issues upload tokens and is not a page a search result should land on.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /owner
+
+Sitemap: https://witchcraft.pics/sitemap.xml

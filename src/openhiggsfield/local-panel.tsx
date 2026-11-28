@@ -35,19 +35,32 @@ export function RendererBadge({ connected }: { connected: boolean }) {
   const online = state?.renderer?.online === true;
   const busy = state?.renderer?.detail?.busy === true;
   const elapsed = Number(state?.renderer?.detail?.elapsedSeconds ?? 0) || 0;
+  /* Distinguish "nobody is connected" from "the PC is asleep". The previous
+     label collapsed both into "offline", so an owner who had signed in with a
+     PROVIDER key (which unlocks cloud models only) saw a dead renderer and no
+     explanation - the actual cause was that local renders additionally need the
+     owner session from /owner. Say which one it is, and where to fix it. */
+  const notConnected = state != null && state.connected !== true;
   const label = !state
     ? "Studio renderer — checking"
+    : notConnected
+      ? "Studio renderer — connect at /owner"
+      : online
+        ? busy
+          ? `Studio renderer online — rendering${elapsed ? `, ${Math.round(elapsed / 60)}m` : ""}`
+          : "Studio renderer online"
+        : "Studio renderer offline";
+  const hint = notConnected
+    ? "Local GPU models need the studio owner session. Open /owner and connect the owner key; a provider key alone unlocks cloud models only."
     : online
-      ? busy
-        ? `Studio renderer online — rendering${elapsed ? `, ${Math.round(elapsed / 60)}m` : ""}`
-        : "Studio renderer online"
-      : "Studio renderer offline";
+      ? undefined
+      : "The studio PC is not answering. Check that the renderer is running.";
   return (
     <span
       className="ohf-renderer-badge"
-      data-state={online ? (busy ? "busy" : "online") : "offline"}
+      data-state={notConnected ? "unconnected" : online ? (busy ? "busy" : "online") : "offline"}
       role="status"
-      title={connected ? undefined : "The studio renderer is owner-restricted and is not open to visitors."}
+      title={hint}
     >
       <span className="ohf-renderer-dot" aria-hidden />
       {label}

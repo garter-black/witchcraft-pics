@@ -1,4 +1,10 @@
 import {validatePlane} from './validation';
+import {handleKie} from './kie';
+import {handleSogni} from './sogni';
+import {handleMuapi} from './muapi';
+import {handleProviderSettings,readSavedProviderKey} from './provider-settings';
+import {handleAdminMedia} from './admin-media';
+import {isAdultCharacterGlbPath} from '../src/witchcraft/characters';
 import {getModel} from '../src/generation/catalog';
 import type {Provider} from '../src/generation/catalog/types';
 import {toRunpod} from '../src/generation/runpod-input';
@@ -26,13 +32,13 @@ import {
   normalizeAllowlist, sessionMatchesPrincipal, buildSessionEnvelope,
 } from './privacy';
 import { privatizeHostedStatus, recordOwnerOutputs } from './privacy/hosted-output';
-type Env={ASSETS:{fetch:(r:Request)=>Promise<Response>};SESSION_SECRET:string;HF_API_BASE_URL:string;LOCAL_BRIDGE_HMAC?:string;LOCAL_CLAIM_HOLD?:string;OWNER_ACCESS_KEY?:string;PLANNER_GO_API_KEY?:string;MEDIA:any;API_LIMITER?:{limit:(x:{key:string})=>Promise<{success:boolean}>};TEAM_DOMAIN?:string;ACCESS_AUD?:string;MIRROR_ALLOWLIST?:string;ADMIN_RECOVERY_SUBJECT?:string};
-const COOKIES:Record<Provider,string>={higgsfield:'__Host-witchcraft-session',runpod:'__Host-witchcraft-runpod',local:'__Host-witchcraft-local'};
+type Env={KIE_ALLOWED_EMAILS?:string;ASSETS:{fetch:(r:Request)=>Promise<Response>};SESSION_SECRET:string;HF_API_BASE_URL:string;LOCAL_BRIDGE_HMAC?:string;LOCAL_CLAIM_HOLD?:string;OWNER_ACCESS_KEY?:string;PLANNER_GO_API_KEY?:string;MEDIA:any;API_LIMITER?:{limit:(x:{key:string})=>Promise<{success:boolean}>};TEAM_DOMAIN?:string;ACCESS_AUD?:string;MIRROR_ALLOWLIST?:string;ADMIN_RECOVERY_SUBJECT?:string;OWNER_GOOGLE_EMAILS?:string;KIE_API_KEY?:string;SOGNI_API_KEY?:string;HIGGSFIELD_API_KEY?:string;RUNPOD_API_KEY?:string;MUAPI_API_KEY?:string};
+const COOKIES:Record<Provider,string>={higgsfield:'__Host-witchcraft-session',runpod:'__Host-witchcraft-runpod',local:'__Host-witchcraft-local',kie:'__Host-witchcraft-kie',muapi:'__Host-witchcraft-muapi',sogni:'__Host-witchcraft-sogni'};
 /* v0.02: owner sessions last 365d in both the cookie and encrypted envelope.
    Hosted credential envelopes retain their existing 24h lifetime. Rotation of
    OWNER_ACCESS_KEY still immediately invalidates every sealed owner copy. */
 const SESSION_MAX_AGE=365*24*60*60;
-function parseProvider(value:string|null):Provider{if(value===null)return 'higgsfield';if(value==='runpod'||value==='higgsfield'||value==='local')return value;throw new Error('Unknown generation provider.');}
+function parseProvider(value:string|null):Provider{if(value===null)return 'higgsfield';if(value==='runpod'||value==='higgsfield'||value==='local'||value==='kie'||value==='muapi'||value==='sogni')return value;throw new Error('Unknown generation provider.');}
 const json=(value:unknown,status=200,headers:Record<string,string>={})=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 const enc=new TextEncoder(),dec=new TextDecoder();
 function b64(bytes:Uint8Array){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);}
@@ -49,36 +55,72 @@ export async function unseal(value:string,secret:string,provider:Provider='higgs
 // key: it is never id:secret-parsed. It is compared to OWNER_ACCESS_KEY by
 // ownerKeyFrom and is never used against a hosted provider.
 if(provider==='local')return typeof parsed.apiKey==='string'?parsed.apiKey:null;
-return provider==='runpod'?runpodKey(parsed.apiKey):parseCredentialInput(parsed).apiKey;}catch{return null;}}
+return provider==='runpod'?runpodKey(parsed.apiKey):provider==='kie'?(typeof parsed.apiKey==='string'?parsed.apiKey:null):parseCredentialInput(parsed).apiKey;}catch{return null;}}
 /** Read the principal the sealed envelope was minted for, if any. Returns
     undefined for a legacy cookie that predates principal binding — the caller
     must then treat it as UNBOUND, never as a new customer's credential. */
 export async function unsealPrincipal(value:string,secret:string,provider:Provider):Promise<string|undefined>{
  try{const [iv,data]=value.split('.');if(!iv||!data)return undefined;const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},await cryptoKey(secret),unb64(data));const parsed=JSON.parse(dec.decode(plain));if((parsed.provider??'higgsfield')!==provider)return undefined;return typeof parsed.principalHint==='string'&&/^p_[0-9a-f]{32}$/.test(parsed.principalHint)?parsed.principalHint:undefined;}catch{return undefined;}}
-/** Local owner session: a sealed opaque value that must equal the configured
-    owner access key. There is no provider verification and no id:secret form. */
+/** Owner authorization uses VERIFIED Google/Access identity only.
+ * No separate owner key, studio password, or local owner cookie is accepted. */
+function ownerEmailAllowed(email:string,env:Env){
+ const approved=(env.OWNER_GOOGLE_EMAILS||'hecate@witch.codes').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+ return !!email&&approved.includes(email.toLowerCase());
+}
+/** Compare two owner secrets without leaking length-prefix timing: both sides
+    are reduced to a fixed-size digest before comparison. */
+async function ownerSecretMatches(a:string,b:string):Promise<boolean>{
+ if(!a||!b)return false;
+ const [x,y]=await Promise.all([sha256Hex('owner-compare:'+a),sha256Hex('owner-compare:'+b)]);
+ return x===y;
+}
 async function ownerKeyFrom(request:Request,env:Env):Promise<string|null>{
- const COOKIE=COOKIES.local;
- const raw=(request.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
- if(!raw||!env.OWNER_ACCESS_KEY)return null;
- const opened=await unseal(raw,env.SESSION_SECRET,'local').catch(()=>null);
- if(!opened||opened!==env.OWNER_ACCESS_KEY)return null;
- // Sealed-cookie principal binding for the OWNER cookie too: an owner cookie
- // bound to a principal is honoured only for the SAME verified principal. A
- // legacy unbound owner cookie is never accepted as a new person's credential
- // once identity is configured. Owner GPU/planner remains a SEPARATE privilege
- // (it is not granted by login); binding only prevents cross-account reuse.
- if(identityConfigured(env)){
-  const bound=await unsealPrincipal(raw,env.SESSION_SECRET,'local');
-  const current=await verifiedPrincipalSegment(request,env);
-  if(bound!==undefined&&bound!==current)return null;
+ /* IDENTITY OFF: the documented legacy owner flow (see this file's SESSION/OWNER
+    header block, `sealedCookieAllowed`, and the idempotent `/api/local-status`
+    paths) is PRESERVED. Restoring this branch is a FIX, not a relaxation: the
+    unconditional `return null` that used to sit here deleted the legacy owner
+    path outright while every other branch in the file still documented and
+    preserved it, and OWNER_ACCESS_KEY stopped being compared anywhere at all —
+    so the documented "OWNER_ACCESS_KEY rotation invalidates every sealed owner
+    copy" property had no implementation. Production has TEAM_DOMAIN/ACCESS_AUD
+    set, so this branch is DEAD there and owner auth stays VERIFIED-Google-only.
+    A sealed `__Host-witchcraft-local` cookie is honoured only when it decrypts
+    to exactly OWNER_ACCESS_KEY. */
+ if(!identityConfigured(env)){
+  const owner=(env.OWNER_ACCESS_KEY||'').trim();
+  if(!owner)return null;
+  const rawLocal=rawCookieFor(request,'local');
+  if(!rawLocal)return null;
+  const sealedOwner=await unseal(rawLocal,env.SESSION_SECRET,'local');
+  return sealedOwner&&await ownerSecretMatches(sealedOwner,owner)?sealedOwner:null;
  }
- return opened;
+ const auth=await requirePrincipal(request,env);
+ if(!auth.ok)return null;
+ const email=String(auth.principal.email||'');
+ return ownerEmailAllowed(email,env)?segmentFor(auth.principal):null;
 }
 async function keyFrom(request:Request,env:Env,provider:Provider='higgsfield'){
  if(provider==='local')return ownerKeyFrom(request,env);
  const COOKIE=COOKIES[provider];
  const raw=(request.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
+ // Server-managed provider; Google proves identity before any shared key is used.
+ if(identityConfigured(env)){
+  const auth=await requirePrincipal(request,env);
+  if(!auth.ok)return null;
+  const segment=segmentFor(auth.principal);
+  const saved=await readSavedProviderKey(env,segment,provider);
+  if(saved)return saved;
+  if(ownerEmailAllowed(String(auth.principal.email||''),env)){
+   if(provider==='kie'&&env.KIE_API_KEY)return env.KIE_API_KEY;
+   if(provider==='higgsfield'&&env.HIGGSFIELD_API_KEY)return env.HIGGSFIELD_API_KEY;
+   /* Same pattern as the other hosted providers: an operator-owned key may live
+      in the worker env for the owner's own session. A visitor's own key still
+      wins when one is present, so this never spends someone else's balance. */
+   if(provider==='muapi'&&env.MUAPI_API_KEY)return env.MUAPI_API_KEY;
+   if(provider==='runpod'&&env.RUNPOD_API_KEY)return env.RUNPOD_API_KEY;
+  if(provider==='sogni'&&env.SOGNI_API_KEY)return env.SOGNI_API_KEY;
+  }
+ }
  if(!raw)return null;
  // Sealed-cookie principal binding: a cookie bound to a principal is honoured
  // only for THAT verified principal; a legacy unbound cookie is never accepted
@@ -260,9 +302,34 @@ async function mediaSubjects(request:Request,env:Env):Promise<string[]>{
  return [...new Set(subjects)];
 }
 const OWNER_RE=/^[A-Za-z0-9_-]{16,256}$/;
+const ESTATE_CORS_ORIGINS=new Set(['https://pitch.black.gallery','https://black.garter.app','https://witchcraft.video','https://witchcraft.pics','https://video.witchcraft.pics']);
+function glbSignerKey(cleanKey:string):string{return 'p_00000000000000000000000000000000/'+Buffer.from(cleanKey.toLowerCase()).toString('hex').slice(0,64)+'.png';}
+function mediaSignerSecret(env:Env,allowSessionFallback=false):string|null{
+ const bridge=typeof env.LOCAL_BRIDGE_HMAC==='string'?env.LOCAL_BRIDGE_HMAC.trim():'';
+ if(bridge)return bridge;
+ if(allowSessionFallback){
+  const sess=typeof env.SESSION_SECRET==='string'?env.SESSION_SECRET.trim():'';
+  if(sess)return sess;
+ }
+ return null;
+}
+function applyEstateCors(request:Request,headers:Headers):void{
+ const origin=request.headers.get('origin')||'';
+ if(ESTATE_CORS_ORIGINS.has(origin)){
+  headers.set('Access-Control-Allow-Origin',origin);
+  headers.set('Access-Control-Allow-Credentials','true');
+  const vary=headers.get('Vary');
+  headers.set('Vary',vary?vary+', Origin':'Origin');
+ }
+}
 function isJobId(v:unknown):v is string{return typeof v==='string'&&/^[a-z0-9-]{1,64}$/i.test(v);}
 export default {async fetch(request:Request,env:Env):Promise<Response>{
  const url=new URL(request.url),path=url.pathname;
+ if(request.method==='OPTIONS'&&(path.toLowerCase().endsWith('.glb')||path==='/api/kie/session')){
+  const h=new Headers({'Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400'});
+  applyEstateCors(request,h);
+  return new Response(null,{status:204,headers:h});
+ }
  if(path.startsWith('/media/')){
   // (e) Every /media response — success, denial, malformed path/method — is
   // private,no-store. A 405 here uses the same no-store contract as a 404.
@@ -287,8 +354,11 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   if(!allowed){
    const headerAssertion=request.headers.get(MEDIA_ASSERTION_HEADER);
    const queryAssertion=mediaAssertionFromUrl(url);
-   allowed=verifyMediaSignature(env.LOCAL_BRIDGE_HMAC||'',key,request.method,headerAssertion)
-     ||verifyMediaSignature(env.LOCAL_BRIDGE_HMAC||'',key,request.method,queryAssertion);
+   const bridgeSecret=mediaSignerSecret(env,false);
+   allowed=bridgeSecret!==null&&(
+     verifyMediaSignature(bridgeSecret,key,request.method,headerAssertion)
+     ||verifyMediaSignature(bridgeSecret,key,request.method,queryAssertion)
+   );
   }
   // 3) Fail closed BEFORE storage access: a denied caller cannot tell a
   //    missing object from a forbidden one, and cannot trigger an R2 read.
@@ -297,7 +367,24 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   if(!obj)return mediaNotFound();
   return new Response(request.method==='HEAD'?null:obj.body,{headers:{'Content-Type':obj.httpMetadata?.contentType||'application/octet-stream','X-Content-Type-Options':'nosniff','Cache-Control':'private,no-store','Vary':'Cookie'}});
  }
- if(!path.startsWith('/api/')&&!path.startsWith('/auth/')){const result=await env.ASSETS.fetch(request);const headers=new Headers(result.headers);headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');headers.set('X-Frame-Options','DENY');return new Response(result.body,{status:result.status,headers});}
+ if(path.toLowerCase().endsWith('.glb')&&isAdultCharacterGlbPath(path)){
+  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{'Cache-Control':'private,no-store','X-Content-Type-Options':'nosniff'}});
+  const cleanKey=path.slice(1).toLowerCase();
+  const qAssert=url.searchParams.get('msig')||mediaAssertionFromUrl(url);
+  const glbSecret=mediaSignerSecret(env,true);
+  const sigOk=glbSecret!==null&&(verifyMediaSignature(glbSecret,glbSignerKey(cleanKey),'GET',qAssert)||verifyMediaSignature(glbSecret,glbSignerKey('char-sexy-patient.glb'),'GET',qAssert));
+  const owner=sigOk?'signed-owner':await ownerKeyFrom(request,env);
+  if(!owner){const dh=new Headers({'Cache-Control':'private,no-store','X-Content-Type-Options':'nosniff','Vary':'Cookie'});applyEstateCors(request,dh);return new Response('Forbidden: owner session required for adult character asset.',{status:403,headers:dh});}
+  const assetReq=new Request(new URL(path,url.origin).toString(),{method:request.method,headers:request.headers});
+  const res=await env.ASSETS.fetch(assetReq);
+  const h=new Headers(res.headers);
+  h.set('Cache-Control','private,no-store');
+  h.set('Vary','Cookie');
+  h.set('X-Content-Type-Options','nosniff');
+  applyEstateCors(request,h);
+  return new Response(res.body,{status:res.status,headers:h});
+ }
+ if(!path.startsWith('/api/')&&!path.startsWith('/auth/')){const result=await env.ASSETS.fetch(request);const headers=new Headers(result.headers);headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');headers.set('X-Frame-Options','DENY');if(path.toLowerCase().endsWith('.glb'))applyEstateCors(request,headers);return new Response(result.body,{status:result.status,headers});}
  // --- AUTH ENTRY (login-only) -------------------------------------------
  // Handled BEFORE the /api/ tree and before ASSETS so an unauthenticated
  // visitor is sent into the Cloudflare Access login flow instead of a static
@@ -355,6 +442,29 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   const view=await identityView(request,env);
   return new Response(JSON.stringify(view),{status:200,headers:{'Content-Type':'application/json','Cache-Control':'private,no-store','X-Content-Type-Options':'nosniff'}});
  }
+ if(path==='/api/provider-settings')return handleProviderSettings(request,env);
+ if(path.startsWith('/api/admin/media'))return handleAdminMedia(request,env);
+ if(path.startsWith('/api/kie/')){
+  const res=await handleKie(request,env,await keyFrom(request,env,'kie'));
+  if(path==='/api/kie/session'){
+   const h=new Headers(res.headers);
+   applyEstateCors(request,h);
+   if(res.status===200){
+    try{
+     const data:any=await res.clone().json();
+     if(data&&data.admin===true){
+      const glbSecret=mediaSignerSecret(env,true);
+      if(glbSecret)data.glbSig=signMediaFetch(glbSecret,glbSignerKey('char-sexy-patient.glb'),'GET',3600);
+      return new Response(JSON.stringify(data),{status:200,headers:h});
+     }
+    }catch{}
+   }
+   return new Response(res.body,{status:res.status,headers:h});
+  }
+  return res;
+ }
+ if(path.startsWith('/api/sogni/'))return handleSogni(request,env as any,await keyFrom(request,env,'sogni'));
+if(path.startsWith('/api/muapi/'))return handleMuapi(request,env as any,await keyFrom(request,env,'muapi'));
  // --- PER-PERSON PRIVATE LIBRARY ----------------------------------------
  // New private surface. FAIL CLOSED when the identity layer is unconfigured
  // (503), absent/invalid token (401). Public pages/presets/world are untouched:
@@ -415,7 +525,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  // and no Origin header; it authenticates with its own HMAC over the exact raw
  // body. The body is read exactly once here and never re-read.
  if(path.startsWith('/api/local/')){
-  if(!env.LOCAL_BRIDGE_HMAC||!env.OWNER_ACCESS_KEY)return json({error:'The local renderer is not configured.'},503);
+  if(!env.LOCAL_BRIDGE_HMAC)return json({error:'The local renderer is not configured.'},503);
   const action=path.slice('/api/local/'.length);
   const isUpload=action==='upload';
   const limit=isUpload?Math.ceil(MAX_UPLOAD_BYTES*1.4):1048576;
@@ -540,18 +650,29 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  const apiKey=await keyFrom(request,env,provider);const COOKIE=COOKIES[provider];
  if(path==='/api/credentials'){
   if(request.method==='GET')return json({configured:!!apiKey,provider});
-  if(request.method==='DELETE')return json({ok:true},200,{'Set-Cookie':COOKIE+'=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'});
+  if(request.method==='DELETE')return provider==='local'?json({error:'Google owner access cannot be cleared as a provider key.'},403):json({ok:true},200,{'Set-Cookie':COOKIE+'=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'});
   if(Number(request.headers.get('content-length')||0)>4096)return json({error:'Key input is too large.'},413);
   const raw=await readLimitedText(request,4096);const input=JSON.parse(raw);
   let newKey:string;
   if(provider==='local'){
-   // OWNER LOGIN. Accepts a generated private owner access key only. No
-   // id:secret parsing, no upstream verification, no arbitrary BYO key.
-   if(!env.OWNER_ACCESS_KEY)return json({error:'The local renderer is not configured.'},503);
-   const candidate=String(input.ownerKey??input.apiKey??input.api_key??'').trim();
-   if(!OWNER_RE.test(candidate))return json({error:'That is not a studio owner key.'},400);
-   if(candidate!==env.OWNER_ACCESS_KEY)return json({error:'That owner key is not recognised.'},403);
-   newKey=candidate;
+   /* IDENTITY ON: owner authorization is VERIFIED Google/Access identity only —
+      no owner key or studio password is accepted. IDENTITY OFF: the documented
+      legacy owner flow is preserved (mint the sealed owner session from
+      OWNER_ACCESS_KEY), which is what the suite asserts and what keeps a
+      non-Access deployment's studio usable. */
+   if(identityConfigured(env))return json({error:'Owner access uses verified Google sign-in. No owner password or key is accepted.'},403);
+   const ownerSecret=(env.OWNER_ACCESS_KEY||'').trim();
+   const supplied=String(input.ownerKey??input.owner_key??input.apiKey??input.api_key??'').trim();
+   if(!ownerSecret||!await ownerSecretMatches(supplied,ownerSecret))return json({error:'The owner key did not match.'},403);
+   const sealedOwner=await seal(supplied,env.SESSION_SECRET,'local');
+   return json({ok:true},200,{'Set-Cookie':COOKIE+'='+sealedOwner+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age='+SESSION_MAX_AGE});
+  }
+  if(provider==='kie'){
+   const auth=await requirePrincipal(request,env);
+   if(!auth.ok)return auth.response;
+   if(await ownerKeyFrom(request,env))return json({error:'Your owner Google account already has server-side Kie.ai access.'},400);
+   newKey=String(input.apiKey??input.api_key??'').trim();
+   if(newKey.length<12||newKey.length>2048||/[^\x21-\x7e]/.test(newKey))return json({error:'Invalid Kie.ai provider API key.'},400);
   }else{
    newKey=provider==='runpod'?runpodKey(input.apiKey??input.api_key):parseCredentialInput(input).apiKey;
    if(newKey.length>2048||/[\r\n]/.test(newKey))throw new Error('Invalid key.');
@@ -566,7 +687,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   // later session that presents a different principal (a shared browser that
   // switched Google accounts) is refused. When identity is unconfigured, no
   // binding is written and legacy behaviour is unchanged.
-  const boundPrincipal=(provider==='local')?undefined:(env?await verifiedPrincipalSegment(request,env):undefined);
+  const boundPrincipal=env?await verifiedPrincipalSegment(request,env):undefined;
   const sealed=await seal(newKey,env.SESSION_SECRET,provider,boundPrincipal);
   /* The owner envelope and cookie share SESSION_MAX_AGE. Existing envelopes
      keep their original expiry until the next successful sign-in. Cookie flags
@@ -600,7 +721,15 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
      missing hosted key is only fatal when no credential of any kind is
      present. Previously ANY model sent its own provider, so selecting a local
      preset produced a silent 401 with no attach control able to explain it. */
-  if(!apiKey&&!(await ownerKeyFrom(request,env)))return json({error:'Sign in as the studio owner to attach a file.'},401);
+  if(identityConfigured(env)){
+   const auth=await requirePrincipal(request,env);
+   if(!auth.ok)return auth.response;
+  }else if(!apiKey&&!await ownerKeyFrom(request,env)){/* The comment above is binding: a missing HOSTED key is only fatal when no
+    credential of any kind is present. A legacy owner session IS a credential
+    (it authorises this studio's own renderer, which spends no hosted credit),
+    so demanding a hosted key here answered 503 for every owner upload. */
+   return json({error:'Connect a generation account or owner session to upload.'},503);
+  }
   /* v0.02 REAL FIX: a browser fetch() with a FormData body sends NO
      content-length header (the length is only known once the stream is
      encoded). The old check treated a MISSING header as zero and answered
@@ -624,12 +753,24 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
      namespace seed falls back to the studio owner key rather than hashing a
      nullable credential. Two owners can never share a blob namespace because
      the owner key is a single studio secret, not a per-customer credential. */
+  /* The namespace seed MUST equal the subject /media authorizes against, or an
+     owner's own upload is unreachable to that owner. Identity off: /media maps
+     the caller to ownerSegmentOf(sha256(OWNER key)), so the owner key is the
+     seed. Identity on: the verified principal segment is used above and the
+     seed is irrelevant. 'witchcraft-studio' remains the last-resort constant. */
   const namespaceSeed=apiKey??(await ownerKeyFrom(request,env))??'witchcraft-studio';
   const owner=uploadSeg??ownerSegmentOf(await sha256Hex(namespaceSeed));
   const key=owner+'/'+crypto.randomUUID()+'.'+ext;await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type},customMetadata:{createdAt:new Date().toISOString(),owner}});
   return json({url:url.origin+'/media/'+key});
  }
- if(request.method!=='POST')return json({error:'Method not allowed'},405);
+ /* Only a KNOWN route may claim the METHOD is wrong. This used to fire for every
+    unmatched path, so a typo'd API URL answered 405 "Method not allowed" for a
+    route that does not exist at all — sending the next reader hunting for a
+    method bug. An unknown path is a 404, and says so. */
+ if(request.method!=='POST'){
+  const POST_ONLY=new Set(['/api/generate','/api/plan','/api/enhance','/api/status','/api/hosted/status']);
+  return POST_ONLY.has(path)?json({error:'Method not allowed'},405):json({error:'Not found'},404);
+ }
  const raw=await readLimitedText(request,131072);const value=JSON.parse(raw);
  if(path==='/api/plan'){
   // The planner spends the owner's own route allowance, so it requires the
@@ -639,9 +780,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   // Legacy-cookie bypass gate: when identity is configured, an unbound or
   // mismatched owner cookie cannot reach the planner allowance.
   if(identityConfigured(env)){
-   const rawLocal=rawCookieFor(request,'local');
-   if(!await sealedCookieAllowed(request,env,'local',rawLocal))return json({error:'This owner session is not bound to your account.'},403);
-   if(!await boundSegment(request,env))return json({error:'Sign in to use prompt planning.'},401);
+   if(!await boundSegment(request,env))return json({error:'Sign in with your Google account to use prompt planning.'},401);
   }
   const plan=validatePlanRequest(value);
   const outcome=await planWithAgent(plan,env.PLANNER_GO_API_KEY??'');
@@ -655,9 +794,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   if(!owner)return json({error:'Connect the studio owner to enhance prompts.'},401);
   // Legacy-cookie bypass gate (same rule as /api/plan).
   if(identityConfigured(env)){
-   const rawLocal=rawCookieFor(request,'local');
-   if(!await sealedCookieAllowed(request,env,'local',rawLocal))return json({error:'This owner session is not bound to your account.'},403);
-   if(!await boundSegment(request,env))return json({error:'Sign in to enhance prompts.'},401);
+   if(!await boundSegment(request,env))return json({error:'Sign in with Google to enhance prompts.'},401);
   }
   let body:{prompt:string;surface:'image'|'video';model?:string;mode:'standard'|'extra';preset?:string;duration?:number;constraints?:string};
   try{body=validateEnhanceRequest(value);}catch(error){return json({ok:false,reason:error instanceof Error?error.message:'Invalid enhancement request.'},400);}

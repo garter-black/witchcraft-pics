@@ -26,5 +26,11 @@ test("an owner session shows connected independently of account identity or host
   } as any));
   assert.match(html, /Owner connected/);
   assert.doesNotMatch(html, /aria-label="Sign in"/);
-  assert.match(html, /Add platform key/); // Owner status must NOT grant hosted spend.
+  // Deliberate test update, 2026-11-01: the hosted-key control no longer reads
+  // "Add platform key" (that copy sent people to a provider-signup page for
+  // models that never use one). The ASSERTION INTENT is unchanged and is what
+  // matters: a connected owner must NOT be shown as holding hosted spend, so
+  // the key control must still render as NOT connected.
+  assert.match(html, /data-ready="false"/);
+  assert.match(html, /No keys or passwords are required from you\./);
 });

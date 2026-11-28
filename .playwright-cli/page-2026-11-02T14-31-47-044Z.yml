@@ -1,0 +1,32 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - link "Witchcraft home" [ref=e5] [cursor=pointer]:
+      - /url: https://witchcraft.pics
+      - generic [ref=e6]: W
+      - text: WITCHCRAFT
+      - generic [ref=e7]: WORLD / 02
+    - navigation "Experience" [ref=e8]:
+      - button "STUDIO" [ref=e9] [cursor=pointer]
+      - button "ENTER THE WORLD ↗" [ref=e10] [cursor=pointer]
+      - button "PROMPTS" [ref=e11] [cursor=pointer]
+      - button "FREE ACCESS" [ref=e12] [cursor=pointer]
+      - button "PROVIDER KEYS" [ref=e13] [cursor=pointer]
+    - generic [ref=e14]: IMAGINATION, UNBOUND
+  - generic [ref=e16]: BUILDING THE IMPOSSIBLE…
+  - contentinfo [ref=e17]:
+    - generic [ref=e18]: WITCHCRAFT © 2026
+    - generic [ref=e19]: Creations and uploads may be stored on Witchcraft servers and reviewed by the site administrator.
+    - generic [ref=e20]:
+      - text: Based on
+      - link "OpenHiggsfield by wide-trace" [ref=e21] [cursor=pointer]:
+        - /url: https://github.com/wide-trace/open-higgsfield
+      - text: . RunPod generation. Original Higgsfield models available with a separate connection.
+    - generic [ref=e22]:
+      - text: Butterfly Kingdom NSW Pty Ltd · ABN 11 691 050 969 ·
+      - link "hecate@witch.codes" [ref=e23] [cursor=pointer]:
+        - /url: mailto:hecate@witch.codes
+    - navigation "Footer" [ref=e24]:
+      - link "FREE ACCESS ↗" [ref=e25] [cursor=pointer]:
+        - /url: /free-access
+      - link "CREDITS ↗" [ref=e26] [cursor=pointer]:
+        - /url: /credits

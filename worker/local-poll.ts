@@ -79,7 +79,9 @@ export const PRESET_IDS: Record<string, LocalPreset> = {
   "local-h3-i2v": "h3-i2v",
   /* v0.02 - photoreal image models + swap/edit, each verified by a real render */
   "local-krea2-turbo": "krea2-turbo",
+  "local-darkbeast-v3-krea2": "darkbeast-v3-krea2",
   "local-flux-schnell": "flux-schnell",
+  "local-moss-image": "moss-image",
   "local-reactor-faceswap": "reactor-faceswap",
   "local-character-ipadapter": "character-ipadapter",
   "local-image-edit": "image-edit",
@@ -137,7 +139,7 @@ export function signMediaFetch(
   ttlSeconds: number,
   nowMs = Date.now(),
 ): string {
-  if (!bridgeKey) throw new Error("The media signer is not configured.");
+  if (!bridgeKey || !bridgeKey.trim()) throw new Error("The media signer is not configured.");
   if (!isMediaKey(key)) throw new Error("Only a stored media key can be signed.");
   const ttl = Math.max(1, Math.min(MEDIA_ASSERTION_MAX_TTL_SECONDS, Math.floor(ttlSeconds)));
   const expires = Math.floor(nowMs / 1000) + ttl;
@@ -155,7 +157,7 @@ export function verifyMediaSignature(
   assertion: string | null | undefined,
   nowMs = Date.now(),
 ): boolean {
-  if (!bridgeKey || !assertion || !isMediaKey(key)) return false;
+  if (!bridgeKey || !bridgeKey.trim() || !assertion || !isMediaKey(key)) return false;
   const dot = assertion.indexOf(".");
   if (dot <= 0) return false;
   const expires = Number(assertion.slice(0, dot));

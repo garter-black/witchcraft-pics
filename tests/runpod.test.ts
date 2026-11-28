@@ -19,6 +19,12 @@ test('six RunPod routes map documented inputs and enforce required media',()=>{
  assert.equal(toRunpod(plane('rp-wan26-animate',{start:[image]})).input.image,image.url);
  assert.equal(toRunpod(plane('rp-qwen-edit',{reference:[image]})).input.image,image.url);
  assert.equal(toRunpod(plane('rp-kling26-motion',{start:[image],video:[video]})).input.video,video.url);
+ assert.equal(toRunpod(plane('rp-wan26-image')).input.enable_safety_checker,false);
+ assert.equal(toRunpod(plane('rp-flux-schnell')).input.enable_safety_checker,false);
+ assert.equal(toRunpod(plane('rp-wan26-video')).input.enable_safety_checker,false);
+ assert.equal(toRunpod(plane('rp-wan26-animate',{start:[image]})).input.enable_safety_checker,false);
+ assert.equal(toRunpod(plane('rp-qwen-edit',{reference:[image]})).input.enable_safety_checker,false);
+ assert.equal(toRunpod(plane('rp-kling26-motion',{start:[image],video:[video]})).input.enable_safety_checker,false);
  assert.throws(()=>toRunpod(plane('soul-2')),/Higgsfield/);
 });
 test('RunPod jobs use fixed endpoint, bounded policy and no automatic submission retry',async()=>{

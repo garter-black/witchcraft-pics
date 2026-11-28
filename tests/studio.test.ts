@@ -6,14 +6,30 @@ import {seal,unseal} from '../worker/index';
 import worker from '../worker/index';
 import {STATIONS} from '../src/witchcraft/districts';
 import {PRESET_IDS} from '../worker/local-poll';
+import {KIE_ROUTES} from '../worker/kie';
+import { MUAPI_ROUTES } from "../worker/muapi.ts";
 import * as T from 'three';
 import {disposeObject} from '../src/witchcraft/dispose-world';
 import {BodyLimitError,readLimitedText} from '../worker/body';
-test('every non-RunPod model has one distinct spatial station and a mapped route',()=>{const mapped=MODELS.filter(m=>m.provider!=='runpod');assert.ok(mapped.length>=38,'the original 38 models are still present');assert.equal(STATIONS.length,MODELS.length);assert.equal(new Set(STATIONS.map(s=>s.model.id)).size,MODELS.length);for(const m of mapped){const p={model:m.id,prompt:{text:'test'},media:{},settings:parseSettings(m,{})};// A hosted model must map to a platform route. A local studio model must instead
-// resolve to a reviewed local preset: it has no platform path by design, so
-// asserting a platform route for it would assert something false.
-if(m.provider==='local')assert.ok(PRESET_IDS[m.id],m.id+' must resolve to a reviewed local preset');
-else assert.match(toPlatform(p).path,/^[a-z0-9][a-z0-9./-]*$/i);}});
+test('every non-RunPod model has one distinct spatial station and a mapped route',()=>{
+ const mapped=MODELS.filter(m=>m.provider!=='runpod');
+ assert.ok(mapped.length>=38,'the original 38 models are still present');
+ assert.equal(STATIONS.length,MODELS.length);
+ assert.equal(new Set(STATIONS.map(s=>s.model.id)).size,MODELS.length);
+ for(const m of mapped){
+  const p={model:m.id,prompt:{text:'test'},media:{},settings:parseSettings(m,{})};
+  // A hosted model must map to a platform route. A local studio model must instead
+  // resolve to a reviewed local preset: it has no platform path by design, so
+  // asserting a platform route for it would assert something false.
+  if(m.provider==='local'){assert.ok(PRESET_IDS[m.id],m.id+' must resolve to a reviewed local preset');continue;}
+  // A Kie.ai model submits through /api/kie/* and the kie adapter, never through the
+  // hosted platform map, so its honest assertion is a reviewed KIE_ROUTES entry.
+  if(m.provider==='kie'){assert.ok(KIE_ROUTES[m.id],m.id+' must resolve to a reviewed kie route');continue;}
+  // A MuAPI model is the same shape of exception: /api/muapi/* plus the MuAPI adapter.
+  if(m.provider==='muapi'){assert.ok(MUAPI_ROUTES[m.id],m.id+' must resolve to a reviewed muapi route');continue;}
+  assert.match(toPlatform(p).path,/^[a-z0-9][a-z0-9./-]*$/i);
+ }
+});
 test('Anima display name keeps original provider route',()=>{const m=MODELS.find(m=>m.id==='soul-2')!;assert.equal(m.label,'Witchcraft Anima');assert.equal(toPlatform({model:m.id,prompt:{text:'test'},media:{},settings:parseSettings(m,{})}).path,'higgsfield-ai/soul/v2/standard');});
 test('reject unsupported roles and non-public reference URLs',()=>{assert.throws(()=>validatePlane({model:'soul-2',prompt:{text:'x'},media:{video:[{url:'https://example.com/a.mp4'}]}}));assert.throws(()=>validatePlane({model:'seedance-2.5',prompt:{text:'x'},media:{reference:[{url:'http://127.0.0.1/private'}]}}));assert.throws(()=>validatePlane({model:'../bad',prompt:{text:'x'}}));});
 test('session encryption hides key and rejects altered data and wrong secret',async()=>{const secret='test-secret-that-is-longer-than-32-characters',value=await seal('test-id:test-secret',secret);assert.ok(!value.includes('test-id'));assert.equal(await unseal(value,secret),'test-id:test-secret');assert.equal(await unseal(value+'bad',secret),null);assert.equal(await unseal(value,'different-secret-that-is-longer-than-32-chars'),null);});

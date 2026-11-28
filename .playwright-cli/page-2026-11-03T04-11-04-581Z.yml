@@ -1,0 +1,165 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - link "Pitch Black Industries" [ref=e3] [cursor=pointer]:
+      - /url: https://pitch.black.industries/
+    - generic [ref=e9]: 01 · Pitch Black Gallery
+    - navigation "Network" [ref=e10]:
+      - link "08 Garter · 18+" [ref=e11] [cursor=pointer]:
+        - /url: https://garter.black/
+      - link "02 Codes" [ref=e12] [cursor=pointer]:
+        - /url: https://witch.codes/
+      - link "Mirror · 05 Nightshade" [ref=e13] [cursor=pointer]:
+        - /url: https://sky.shadow.black/
+      - button "All eight" [ref=e14] [cursor=pointer]
+    - group "Sensory setting" [ref=e15]:
+      - button "Full" [pressed] [ref=e16] [cursor=pointer]
+      - button "Calm" [ref=e17] [cursor=pointer]
+      - button "Plain" [ref=e18] [cursor=pointer]
+  - main "Black Garter virtual office" [ref=e19]:
+    - generic "Playable virtual office. WASD to walk, drag to look, space to jump, Q to dash, V to switch camera view, C to swap shoulders. Use Directory to visit any domain." [ref=e20]
+    - generic:
+      - link "PITCH BLACK GALLERY THE VIRTUAL OFFICE" [ref=e21] [cursor=pointer]:
+        - /url: ./
+        - text: PITCH BLACK GALLERY
+        - generic [ref=e22]: THE VIRTUAL OFFICE
+      - generic [ref=e23]:
+        - button "DIRECTORY 20" [ref=e24] [cursor=pointer]
+        - link "GALLERY DIRECTORY ↗" [ref=e25] [cursor=pointer]:
+          - /url: gallery/
+        - link "THE PROFILE ↗" [ref=e26] [cursor=pointer]:
+          - /url: profile/
+        - link "CROSS THE STREET ↗" [ref=e27] [cursor=pointer]:
+          - /url: https://black.garter.app/
+        - button "Open controls and build information" [ref=e28] [cursor=pointer]: CONTROLS
+    - generic [ref=e29]:
+      - text: THE PANTHEON
+      - generic [ref=e30]: VISITOR / EXPLORE FREELY
+      - generic [ref=e31]: CONNECTING TO THE HALL
+    - region "THE PANTHEON.":
+      - paragraph: PITCH.BLACK.GALLERY / A WORLD WITHIN
+      - heading "THE PANTHEON." [level=1]: THEPANTHEON.
+      - paragraph: An immense shared hall. Twenty domains. The collection of neurodivergent companies.Choose a door. See what lies beyond.
+      - button "ENTER THE OFFICE ↗" [ref=e32] [cursor=pointer]:
+        - text: ENTER THE OFFICE
+        - generic [ref=e33]: ↗
+      - paragraph: WASD to move · X to walk / jog · Shift to run · V to switch view
+      - generic [ref=e34]:
+        - checkbox "ARRIVE WITH MUSIC Detonate / Pitch Black" [checked] [ref=e35]
+        - text: ARRIVE WITH MUSIC
+        - generic [ref=e36]: Detonate / Pitch Black
+    - generic [ref=e37]:
+      - button "Play spawn jukebox" [ref=e38] [cursor=pointer]: ▶
+      - generic [ref=e39]:
+        - text: SPAWN JUKEBOX
+        - paragraph [ref=e40]: DETONATE / PITCH BLACK
+        - generic [ref=e41]: Press play to start the room’s soundtrack.
+      - button "Next hype track" [ref=e42] [cursor=pointer]: ↗
+      - generic [ref=e43]:
+        - generic [ref=e44]: VOL
+        - slider "Music volume" [ref=e45]: "38"
+    - paragraph [ref=e46]: PUBLIC EXPLORATION · GOD PROFILES ARE VIEW ONLY
+  - link "3D CHARACTER SELECT ↓" [ref=e47] [cursor=pointer]:
+    - /url: "#character-select"
+  - generic [ref=e48]:
+    - generic [ref=e49]: CHARACTER SELECT · 30 RIGS & SCULPTS (14 ANIMATED · 3 NUDE OWNER-ONLY) · LIVE 3D STAGE
+    - heading "Choose who walks." [level=2] [ref=e50]: Choose whowalks.
+    - generic [ref=e51]:
+      - generic [ref=e52]:
+        - generic "Interactive 3D character preview" [ref=e53]
+        - generic:
+          - generic: LOADING 3D MODEL… DRAG TO ROTATE
+          - generic [ref=e54]:
+            - button "🔒 OWNER SIGN-IN (GOOGLE) ↗" [ref=e55] [cursor=pointer]
+            - button "WALK IN OFFICE AS GRAPHITE ARTEMIS ↑" [ref=e56] [cursor=pointer]
+      - generic [ref=e57]:
+        - button "Graphite Artemis Idle + Walk + Jog + Run · 4 clips" [ref=e58] [cursor=pointer]:
+          - generic [ref=e59]: Graphite Artemis
+          - generic [ref=e60]: Idle + Walk + Jog + Run · 4 clips
+        - button "Invisible Woman Idle + Walk + Run · 3 clips" [ref=e61] [cursor=pointer]:
+          - generic [ref=e62]: Invisible Woman
+          - generic [ref=e63]: Idle + Walk + Run · 3 clips
+        - button "Ms. Ani · Grok Animated · 444 joints · 2 clips" [ref=e64] [cursor=pointer]:
+          - generic [ref=e65]: Ms. Ani · Grok
+          - generic [ref=e66]: Animated · 444 joints · 2 clips
+        - button "Lilly · Tactical Animated Motion · 173 joints" [ref=e67] [cursor=pointer]:
+          - generic [ref=e68]: Lilly · Tactical
+          - generic [ref=e69]: Animated Motion · 173 joints
+        - button "College Girlfriend Animated Idle · 102 joints" [ref=e70] [cursor=pointer]:
+          - generic [ref=e71]: College Girlfriend
+          - generic [ref=e72]: Animated Idle · 102 joints
+        - button "Furina Animated · 311 joints · 2 clips" [ref=e73] [cursor=pointer]:
+          - generic [ref=e74]: Furina
+          - generic [ref=e75]: Animated · 311 joints · 2 clips
+        - button "Hu Tao Animated · 177 joints · 2 clips" [ref=e76] [cursor=pointer]:
+          - generic [ref=e77]: Hu Tao
+          - generic [ref=e78]: Animated · 177 joints · 2 clips
+        - button "Keqing Animated · 197 joints · 2 clips" [ref=e79] [cursor=pointer]:
+          - generic [ref=e80]: Keqing
+          - generic [ref=e81]: Animated · 197 joints · 2 clips
+        - button "Arcane Jinx Animated · 1112 joints · 3 clips" [ref=e82] [cursor=pointer]:
+          - generic [ref=e83]: Arcane Jinx
+          - generic [ref=e84]: Animated · 1112 joints · 3 clips
+        - button "Selunae Animated · 517 joints · 7 clips" [ref=e85] [cursor=pointer]:
+          - generic [ref=e86]: Selunae
+          - generic [ref=e87]: Animated · 517 joints · 7 clips
+        - button "Selian Siren Animated · 184 joints · 3 clips" [ref=e88] [cursor=pointer]:
+          - generic [ref=e89]: Selian Siren
+          - generic [ref=e90]: Animated · 184 joints · 3 clips
+        - button "Sett Animated Motion · 145 joints" [ref=e91] [cursor=pointer]:
+          - generic [ref=e92]: Sett
+          - generic [ref=e93]: Animated Motion · 145 joints
+        - button "Dancing Butterfly Animated · 36 joints" [ref=e94] [cursor=pointer]:
+          - generic [ref=e95]: Dancing Butterfly
+          - generic [ref=e96]: Animated · 36 joints
+        - button "Huntress Guardian figure · 433 joints" [ref=e97] [cursor=pointer]:
+          - generic [ref=e98]: Huntress
+          - generic [ref=e99]: Guardian figure · 433 joints
+        - button "Huntress · Full High-fidelity · 433 joints" [ref=e100] [cursor=pointer]:
+          - generic [ref=e101]: Huntress · Full
+          - generic [ref=e102]: High-fidelity · 433 joints
+        - button "Eve · 7th Diving Suit Stellar Blade · 408 joints" [ref=e103] [cursor=pointer]:
+          - generic [ref=e104]: Eve · 7th Diving Suit
+          - generic [ref=e105]: Stellar Blade · 408 joints
+        - button "Eve · War Aegis Suit Stellar Blade · Rigged 260 joints" [ref=e106] [cursor=pointer]:
+          - generic [ref=e107]: Eve · War Aegis Suit
+          - generic [ref=e108]: Stellar Blade · Rigged 260 joints
+        - button "Andro-Eidos Mechanical frame · 269 joints" [ref=e109] [cursor=pointer]:
+          - generic [ref=e110]: Andro-Eidos
+          - generic [ref=e111]: Mechanical frame · 269 joints
+        - button "Lily · Stargazer Coat Atelier coat · 220 joints" [ref=e112] [cursor=pointer]:
+          - generic [ref=e113]: Lily · Stargazer Coat
+          - generic [ref=e114]: Atelier coat · 220 joints
+        - button "Riya · Business Suit Executive Rig · 65 joints" [ref=e115] [cursor=pointer]:
+          - generic [ref=e116]: Riya · Business Suit
+          - generic [ref=e117]: Executive Rig · 65 joints
+        - button "Woman · Black Bikini Blindfold Bikini Sculpt · 9.0 MB" [ref=e118] [cursor=pointer]:
+          - generic [ref=e119]: Woman · Black Bikini
+          - generic [ref=e120]: Blindfold Bikini Sculpt · 9.0 MB
+        - button "Dark Fantasy Sorceress Crystal Staff · 11.4 MB" [ref=e121] [cursor=pointer]:
+          - generic [ref=e122]: Dark Fantasy Sorceress
+          - generic [ref=e123]: Crystal Staff · 11.4 MB
+        - button "Dark Elf Spellblade Obsidian Armor · 7.2 MB" [ref=e124] [cursor=pointer]:
+          - generic [ref=e125]: Dark Elf Spellblade
+          - generic [ref=e126]: Obsidian Armor · 7.2 MB
+        - button "Girl · Athletic Sculpt Crop Top & Shorts · 8.9 MB" [ref=e127] [cursor=pointer]:
+          - generic [ref=e128]: Girl · Athletic Sculpt
+          - generic [ref=e129]: Crop Top & Shorts · 8.9 MB
+        - button "Japan Young Woman Bikini Top Sculpt · 8.3 MB" [ref=e130] [cursor=pointer]:
+          - generic [ref=e131]: Japan Young Woman
+          - generic [ref=e132]: Bikini Top Sculpt · 8.3 MB
+        - button "Anahita, Anael & Laila Winged Trio · 14.5 MB" [ref=e133] [cursor=pointer]:
+          - generic [ref=e134]: Anahita, Anael & Laila
+          - generic [ref=e135]: Winged Trio · 14.5 MB
+        - button "3DAISTOCK · Bodysuit Leather & Sheer Suit · 5.1 MB" [ref=e136] [cursor=pointer]:
+          - generic [ref=e137]: 3DAISTOCK · Bodysuit
+          - generic [ref=e138]: Leather & Sheer Suit · 5.1 MB
+        - button "🔒 Sexy Patient Escape Nude animated rig · Click to sign in" [ref=e139] [cursor=pointer]:
+          - generic [ref=e140]: 🔒 Sexy Patient Escape
+          - generic [ref=e141]: Nude animated rig · Click to sign in
+        - button "🔒 B*tch Better Have My Money Full nude sculpt · Click to sign in" [ref=e142] [cursor=pointer]:
+          - generic [ref=e143]: 🔒 B*tch Better Have My Money
+          - generic [ref=e144]: Full nude sculpt · Click to sign in
+        - button "🔒 Elara Voss · Open Shirt Nude open-shirt sculpt · Click to sign in" [ref=e145] [cursor=pointer]:
+          - generic [ref=e146]: 🔒 Elara Voss · Open Shirt
+          - generic [ref=e147]: Nude open-shirt sculpt · Click to sign in
+    - paragraph [ref=e148]: Thirty playable 3D characters across the estate (all 20 models from the 29 Oct Hermes contact sheet + 10 additional animated rigs, including 3 owner-gated nude models). Click any card to inspect its live 3D model here, then click WALK IN OFFICE / VENUE ↑ to walk around this world as that character.

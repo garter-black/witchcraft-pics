@@ -12,6 +12,12 @@ import { CloseIcon } from "./icons";
    owner-key wording belongs here — a visitor must never be asked for the
    studio's owner credentials. */
 const COPY:Record<Provider,{title:string;body:string;label:string}> = {
+  kie:{title:'Kie.ai API key',body:'Only if you use your own Kie.ai account. The verified Hecate owner account connects automatically, with no owner or studio password.',label:'Kie.ai provider API key'},
+  muapi: {
+    title: "Connect MuAPI",
+    body: "Connect your own MuAPI account with its API key. Creations use your own MuAPI balance.",
+    label: "MuAPI API key",
+  },
   local: {
     title: "Studio owner access",
     body: "The studio owner connection is handled privately on its own page. Visitors do not connect the studio renderer.",
@@ -26,6 +32,11 @@ const COPY:Record<Provider,{title:string;body:string;label:string}> = {
     title: "Higgsfield API key",
     body: "Connect your Higgsfield account with its id:secret key. Your key is encrypted for 24 hours. Creations use your own provider balance.",
     label: "API key",
+  },
+  sogni: {
+    title: "Sogni API key",
+    body: "Connect your Sogni account with its API key. Creations use your own Sogni balance. Dark Beast Krea 2 v3 is owner-only.",
+    label: "Sogni API key",
   },
 };
 

@@ -12,11 +12,15 @@
     "run_worker_first": [
       "/api/*",
       "/media/*",
-      "/auth/*"
+      "/auth/*",
+      "/*.glb"
     ]
   },
   "vars": {
-    "HF_API_BASE_URL": "https://api.higgsfield.ai"
+    "HF_API_BASE_URL": "https://api.higgsfield.ai",
+    "TEAM_DOMAIN": "https://zwt26420.cloudflareaccess.com",
+    "ACCESS_AUD": "660e370601d45a272a9d67b9cc257522c1a3fbb21855e6494323d66ccd08580e",
+    "OWNER_GOOGLE_EMAILS": "hecate@witch.codes"
   },
   "r2_buckets": [
     {

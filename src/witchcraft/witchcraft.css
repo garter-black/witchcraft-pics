@@ -7,7 +7,7 @@
 .wc-footnote{min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:9px 28px;border-top:1px solid #242424;color:#999;font-size:8px;background:#070707;position:relative;z-index:40}.wc-footnote>a{text-decoration:none;white-space:nowrap;letter-spacing:.1em}.wc-footnote>span:first-child{white-space:nowrap;font-size:7px;letter-spacing:.12em}.wc-legal{white-space:nowrap;letter-spacing:.06em}.wc-legal a{text-decoration:none;border-bottom:1px solid currentColor}
 .wc-identity-footer{display:block;padding:24px 28px;border-top:1px solid #242424;color:#ccc;background:#070707;font-size:12px;line-height:1.5}.wc-identity-footer .wc-legal{display:block;white-space:normal;overflow-wrap:anywhere}.wc-identity-footer a{color:inherit}@media(max-width:700px){.wc-identity-footer{padding:20px 14px}}
 .world-loading{height:calc(100dvh - 116px);display:grid;place-items:center;font-size:11px;letter-spacing:.3em}
-.world{position:relative;height:calc(100dvh - 116px);min-height:440px;overflow:hidden;background:#080909 url('/environment.png') center/cover}.world-stage{position:absolute;inset:0}.world-stage canvas{display:block;width:100%;height:100%;touch-action:none}.world:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 150px #0009}.world-intro{position:absolute;top:9%;left:5%;z-index:5;max-width:540px;pointer-events:none}.world-eyebrow{font-size:8px;letter-spacing:.3em;color:#ccc}.world-intro h1{font-size:clamp(48px,7vw,100px);font-weight:400;letter-spacing:-.065em;line-height:.87;margin:22px 0}.world-intro h1 em{font-family:Georgia,serif;font-weight:400}.world-intro p{font-size:12px;line-height:1.7;color:#ccc;max-width:280px}.world-entry{pointer-events:auto;margin-top:24px;display:flex;gap:16px;align-items:center}.world-entry button,.world-tools button,.world-arrival button{color:#eee;border:1px solid #ffffff45;background:linear-gradient(135deg,#303030c9,#060606dc);padding:13px 19px;font-size:9px;letter-spacing:.13em;cursor:pointer}.world-entry small{font-size:8px;color:#aaa}
+.world{position:relative;height:calc(100dvh - 116px);min-height:440px;overflow:hidden;background:#080909 url('/environment.png') center/cover}.world-stage{position:absolute;inset:0}.world-stage canvas{display:block;width:100%;height:100%;touch-action:none}.world:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 150px #0009}.world-intro{position:absolute;top:9%;left:5%;z-index:5;max-width:540px;pointer-events:none}.world-eyebrow{font-size:8px;letter-spacing:.3em;color:#ccc}.world-intro h1{font-size:clamp(48px,7vw,100px);font-weight:400;letter-spacing:-.065em;line-height:.87;margin:22px 0}.world-intro h1 em{font-family:Georgia,serif;font-weight:400}.world-intro p{font-size:12px;line-height:1.7;color:#ccc;max-width:280px}.world-entry{pointer-events:auto;margin-top:24px;display:flex;gap:16px;align-items:center}.world-entry button,.world-tools button,.world-arrival button,.world-dialogue-actions button{color:#eee;border:1px solid #ffffff45;background:linear-gradient(135deg,#303030c9,#060606dc);padding:13px 19px;font-size:9px;letter-spacing:.13em;cursor:pointer}.world-entry small{font-size:8px;color:#aaa}
 .world-districts{position:absolute;left:5%;bottom:28px;right:5%;display:grid;grid-template-columns:repeat(6,1fr);gap:1px;z-index:8;border:1px solid #ffffff25;background:#ffffff20}.world-districts button{background:#080808c9;backdrop-filter:blur(14px);color:#eee;border:0;padding:18px 14px;text-align:left;cursor:pointer;transition:background .25s}.world-districts button:hover,.world-districts button.active{background:#303030d9}.world-districts small{display:block;color:#aaa;font-size:7px;letter-spacing:.14em;margin-bottom:10px}.world-districts strong{font-weight:400;font-size:11px;letter-spacing:.2em}.world-districts span{display:block;font-size:8px;color:#bbb;margin-top:9px}.world-tools{position:absolute;right:26px;top:26px;display:flex;gap:6px;z-index:8}.world-tools button{font-size:8px;padding:10px;background:#090909bb;backdrop-filter:blur(12px)}.world-coordinate{position:absolute;right:5%;bottom:145px;font-size:8px;letter-spacing:.13em;color:#ccc;z-index:6;text-align:right}.world-arrival{position:absolute;top:10%;left:5%;z-index:10;max-width:420px}.world-arrival h2{font-size:50px;font-weight:300;letter-spacing:-.04em;margin:14px 0}.world-arrival p{font-size:12px;color:#ccc;line-height:1.7}.world-stations{display:flex;flex-wrap:wrap;gap:6px;max-height:200px;overflow:auto;margin:20px 0}.world-stations button{font-size:8px;padding:9px 12px;letter-spacing:.03em}.world-workbench{position:absolute;inset:60px 7% 130px;z-index:25;border:1px solid #555;background:#090909ed;box-shadow:0 20px 80px #000c;backdrop-filter:blur(20px)}.world-workbench>button{position:absolute;right:14px;top:-33px;color:#eee;border:0;background:#111;padding:8px 16px;letter-spacing:.1em;font-size:9px;cursor:pointer}.world-workbench .ohf-shell{height:100%;min-height:0}.world-workbench .wc-welcome{display:none}.world-workbench .ohf-main:has(.wc-welcome)>.ohf-gallery{display:flex}.world-workbench .ohf-ctl--model .ohf-caret{display:none}.world-help{position:absolute;top:75px;right:26px;z-index:12;padding:20px;border:1px solid #555;background:#080808eb;width:260px;font-size:11px;line-height:1.9;color:#ccc}.world-status{position:absolute;bottom:135px;left:5%;z-index:8;font-size:8px;letter-spacing:.1em;color:#ccc}.world-status[role=alert]{color:#f0d6ce}.world-marker{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #eee8;border-radius:50%;pointer-events:none;z-index:4}.credits{padding:8vw;color:#ccc;max-width:900px;line-height:1.8}.credits h1{font-size:35px;letter-spacing:.15em;font-weight:400}.credits h2{font-size:15px;letter-spacing:.1em;margin-top:36px}.credits a{color:#fff}
 @keyframes led-sweep{0%{background-position:160% 0}100%{background-position:-160% 0}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
 @media(min-width:1500px){.wc-hero-copy{padding:50px 48px}.wc-craft-art{height:150px}}@media(max-width:1000px){.wc-live{display:none}.wc-sidebar{width:160px}.wc-studio{margin-left:160px}.wc-masthead{padding:0 24px}.wc-wordmark{font-size:15px}.wc-hero-copy{padding:28px}.wc-welcome{padding-left:20px;padding-right:20px}.wc-crafts{gap:8px}.wc-craft-art{height:80px}.wc-crafts p{font-size:8px}.world-districts button{padding:12px 10px}.world-districts strong{font-size:9px}.world-districts span{font-size:7px}}
@@ -35,6 +35,200 @@ html:has(.witchcraft){overflow:hidden}
 .world-workbench .ohf-topbar{position:relative;inset:auto;flex:none;padding:12px 20px}
 .world-workbench .ohf-gallery{padding-top:16px;mask-image:none}
 .world-workbench .ohf-empty-starters{display:none}
-.world[data-workshop="true"]>.world-tools,.world[data-workshop="true"]>.world-districts,.world[data-workshop="true"]>.world-coordinate,.world[data-workshop="true"]>.world-status{visibility:hidden;pointer-events:none}
+.world[data-workshop="true"]>.world-tools,.world[data-workshop="true"]>.world-districts,.world[data-workshop="true"]>.world-coordinate,.world[data-workshop="true"]>.world-status,.world[data-workshop="true"]>.world-people{visibility:hidden;pointer-events:none}
 @media(max-width:700px) and (max-height:650px){.world-intro{top:14%}.world-intro h1{font-size:44px;margin:14px 0}.world-intro p{font-size:10px;line-height:1.5;margin:10px 0}.world-entry{margin-top:12px}.world-entry button{padding:11px 13px}.world-arrival{top:14%;max-width:88%}.world-arrival h2{font-size:30px;margin:10px 0}.world-arrival p{font-size:10px;line-height:1.5}.world-stations{margin:10px 0;max-height:86px}.world-arrival>button{padding:10px 14px}}
 @media(max-height:600px) and (min-width:701px){.world-intro{top:6%}.world-intro h1{font-size:56px;margin:16px 0}.world-intro p{font-size:10px;line-height:1.6}.world-entry{margin-top:14px}.world-districts{bottom:18px}.world-status{bottom:115px}.world-arrival{top:5%}.world-arrival h2{font-size:36px;margin:12px 0}.world-stations{max-height:82px;margin:12px 0}.world-workbench{inset:45px 5% 16px}}
+/* Aphelion: the city's own lore and its residents. Added 2026-10-31 by the
+   witchcraft-studio lane on top of the existing world rules — every selector
+   here is new, so no earlier surface changes shape. */
+.world-lore{margin-top:20px;max-width:440px;border-left:1px solid #ffffff30;padding-left:14px}
+.world-lore b{display:block;font-size:9px;letter-spacing:.24em;color:#f0ece4;font-weight:400}
+.world-lore p{font-size:11px;line-height:1.7;color:#c2c0ba;max-width:440px}
+.world-lore-entry{margin:16px 0 0;border-left:1px solid #ffffff26;padding-left:13px}
+.world-canon{font-size:12px;color:#d8d5cd;line-height:1.7}
+.world-law{font-size:8px;letter-spacing:.12em;color:#9e9b94;margin-top:10px}
+.world-residents{margin:16px 0 2px;font-size:8px;letter-spacing:.16em;color:#a4a19a;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.world-residents button{font-size:8px;padding:9px 12px;letter-spacing:.12em}
+.world-residents small{font-size:7px;letter-spacing:.12em;color:#84817b}
+.world-dialogue{position:absolute;right:26px;top:104px;z-index:14;width:min(470px,44vw);border:1px solid #ffffff35;background:#070707e8;backdrop-filter:blur(18px);padding:20px 22px 18px;box-shadow:0 26px 70px #000b}
+.world-dialogue header{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:1px solid #ffffff1f;padding-bottom:12px}
+.world-dialogue strong{font-weight:400;font-size:13px;letter-spacing:.2em}
+.world-dialogue header small{font-size:7px;letter-spacing:.16em;color:#9a978f;text-align:right}
+.world-dialogue p{font-size:13px;line-height:1.75;color:#e4e1d9;margin:14px 0 0}
+.world-dialogue-routine{margin-top:11px;padding:9px 11px;border-left:2px solid #ffffff38;background:#ffffff07;display:flex;flex-direction:column;gap:4px}
+.world-dialogue-routine strong{font-size:8px;letter-spacing:.18em;color:#f0ece4;font-weight:400}
+.world-dialogue-routine span{font-size:10px;line-height:1.5;color:#bdb9b0}
+.world-dialogue-routine em{font-size:10px;line-height:1.5;color:#d8c8a8;font-style:italic}
+.world-dialogue-craft{font-size:11px;line-height:1.65;color:#dcd6c8;border-top:1px solid #ffffff1a;padding-top:10px}
+.world-dialogue-craft b{font-size:8px;letter-spacing:.16em;font-weight:400;color:#edc776}
+.world-dialogue-ledger{font-size:10px;color:#a9a69e;border-top:1px solid #ffffff1a;padding-top:11px}
+.world-dialogue-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.world-dialogue-actions button{font-size:8px;padding:10px 13px;letter-spacing:.13em}
+.world-ledger-tally{font-size:8px;letter-spacing:.14em;color:#b6b3ab;margin-right:auto}
+.world-near{position:absolute;left:50%;transform:translateX(-50%);bottom:172px;z-index:9;font-size:9px;letter-spacing:.16em;color:#f2eee6;background:#070707d0;border:1px solid #ffffff2b;padding:10px 16px}
+.world-rumours{position:absolute;right:5%;bottom:168px;z-index:6;font-size:8px;letter-spacing:.15em;color:#c0bdb6}
+.world-help-laws{display:block;margin-top:14px;border-top:1px solid #ffffff1f;padding-top:12px;font-size:8px;letter-spacing:.11em;color:#9a978f;line-height:1.9}
+.world[data-workshop="true"]>.world-dialogue,.world[data-workshop="true"]>.world-near,.world[data-workshop="true"]>.world-rumours{visibility:hidden;pointer-events:none}
+/* The people rail: the city's index of residents, in the overview — where the
+   intro/arrival panel would be, so it cannot collide with the bottom HUD. It is
+   rendered only while no district is chosen and no one is speaking. */
+.world-people{position:absolute;top:9%;left:5%;z-index:7;display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:52%}
+.world-people b{font-size:8px;letter-spacing:.24em;color:#8f8c86;font-weight:400;margin-right:5px}
+.world-people button{display:flex;align-items:baseline;gap:7px;border:1px solid #ffffff22;background:#080808c9;backdrop-filter:blur(12px);color:#e6e3db;padding:7px 10px;font-size:8px;letter-spacing:.15em;cursor:pointer;transition:background .2s}
+.world-people button:hover,.world-people button:focus-visible{background:#2a2a2ad9;border-color:#ffffff45}
+.world-people button strong{font-weight:400;font-size:8px;letter-spacing:.17em}
+.world-people button small{font-size:7px;letter-spacing:.13em;color:#8a877f}
+@media(max-height:700px){.world-dialogue{top:auto;bottom:150px;max-height:46vh;overflow:auto}.world-lore p{display:none}}
+/* The people rail on a phone: same place, tighter chips. The place label is
+   dropped — eight of them do not fit across 390 px. */
+@media(max-width:700px){.world-people{top:11%;left:6%;right:6%;max-width:none;gap:4px}.world-people b{display:none}.world-people button{padding:6px 8px}.world-people button small{display:none}}
+.world-workbench-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.world-workbench-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.world-workbench-tabs button.active{background:#f2eee6;color:#080909;border-color:#f2eee6}
+.grimoire-archive{border:1px solid #ffffff29;background:#07080ae6;backdrop-filter:blur(18px);padding:26px 28px 32px;color:#e8e4dc;max-height:calc(100vh - 110px);overflow-y:auto}
+.grimoire-archive-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;border-bottom:1px solid #ffffff1f;padding-bottom:18px}
+.grimoire-archive-head h2{font-weight:400;font-size:22px;letter-spacing:.22em;margin:6px 0 10px;color:#fbf9f1}
+.grimoire-archive-canon{font-size:13px;line-height:1.75;color:#d8d4cb;max-width:68ch;margin:0}
+.grimoire-archive-law{font-size:9px;letter-spacing:.16em;color:#edc776;margin:10px 0 0}
+.grimoire-archive-meta{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.grimoire-archive-tally{display:flex;gap:12px;flex-wrap:wrap;font-size:8px;letter-spacing:.16em;color:#b9b5ac;border:1px solid #ffffff24;padding:8px 12px;background:#ffffff08}
+.grimoire-archive-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.grimoire-archive-controls{display:flex;flex-direction:column;gap:12px;margin:18px 0}
+.grimoire-shelf-tabs,.grimoire-district-pills{display:flex;gap:6px;flex-wrap:wrap}
+.grimoire-shelf-tabs button.active,.grimoire-district-pills button.active{background:#edc77629;border-color:#edc77688;color:#fbf9f1}
+.grimoire-filter-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.grimoire-archive-search{min-width:260px;flex:1;max-width:420px;background:#050608;border:1px solid #ffffff2e;color:#fbf9f1;padding:9px 12px;font-size:9px;letter-spacing:.14em}
+.grimoire-dossiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:20px}
+.grimoire-dossier{border:1px solid #ffffff1f;background:#ffffff06;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.grimoire-dossier header,.grimoire-dossier footer,.grimoire-folio-head,.grimoire-folio-foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.grimoire-dossier strong{font-weight:400;font-size:10px;letter-spacing:.18em;color:#fbf9f1}
+.grimoire-dossier small{font-size:7px;letter-spacing:.14em;color:#9a978f}
+.grimoire-dossier p{font-size:10px;line-height:1.55;color:#c9c5bc;margin:0}
+.grimoire-dossier-status{display:flex;gap:8px;flex-wrap:wrap;font-size:7px;letter-spacing:.14em;color:#a8a49c}
+.grimoire-folios{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.grimoire-folio{border:1px solid #ffffff26;background:#0b0d10f2;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.grimoire-accession{font-size:8px;letter-spacing:.18em;color:#edc776}
+.grimoire-temp{font-size:8px;letter-spacing:.15em;color:#9a978f}
+.grimoire-folio h3{font-weight:400;font-size:12px;letter-spacing:.18em;margin:0;color:#fbf9f1}
+.grimoire-trace{margin:0;padding:10px 12px;border-left:2px solid #edc77680;background:#ffffff07;font-size:11px;line-height:1.65;color:#e8e4dc}
+.grimoire-note{margin:0;font-size:10px;line-height:1.55;color:#b8b4ab}
+.grimoire-note b{font-weight:400;font-size:8px;letter-spacing:.15em;color:#d8c8a8}
+.grimoire-folio-foot span{font-size:7px;letter-spacing:.14em;color:#8f8c86}
+.grimoire-empty{font-size:11px;letter-spacing:.12em;color:#b8b4ab;padding:18px 0}
+
+.world-standing-districts{position:absolute;left:5%;bottom:108px;z-index:8;display:flex;gap:6px;flex-wrap:wrap}
+.world-standing-districts button{background:#08090cd9;backdrop-filter:blur(14px);color:#eeeae2;border:1px solid #ffffff2e;padding:7px 12px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s;display:flex;align-items:baseline;gap:8px}
+.world-standing-districts button:hover,.world-standing-districts button.active{background:#2c2f36e6;border-color:#edc77699}
+.world-standing-districts small{font-size:7px;letter-spacing:.15em;color:#b8b4ab}
+.world-standing-districts strong{font-weight:400;font-size:9px;letter-spacing:.18em;color:#fbf9f1}
+.world-resident-fellow{display:inline-flex;align-items:center;gap:7px}
+.world[data-workshop="true"]>.world-standing-districts{visibility:hidden;pointer-events:none}
+.world-waystone-near{position:absolute;left:50%;bottom:154px;transform:translateX(-50%);z-index:9;background:#10131ae6;border:1px solid #edc77699;color:#fbf9f1;padding:7px 14px;font-size:8px;letter-spacing:.2em; pointer-events:auto;cursor:pointer}
+.world-walk-hud{position:absolute;right:5%;bottom:108px;z-index:8;background:#08090cd9;backdrop-filter:blur(14px);border:1px solid #ffffff26;padding:8px 12px;display:flex;flex-direction:column;gap:6px;max-width:420px}
+.world-walk-hud-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:8px;letter-spacing:.16em;color:#d8c8a8}
+.world-walk-hud-compass{font-size:8px;letter-spacing:.14em;color:#c9c5bc}
+.world-walk-waystones{display:flex;gap:4px;flex-wrap:wrap}
+.world-walk-waystones button{background:#ffffff08;border:1px solid #ffffff24;color:#d6d2c8;padding:4px 7px;font-size:7px;letter-spacing:.15em;cursor:pointer}
+.world-walk-waystones button.attuned{border-color:#edc77688;color:#edc776;background:#edc7761a}
+.world-walk-waystones button.active{background:#2c2f36f2;border-color:#fbf9f1;color:#fbf9f1}
+.world-waystone-modal{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:32;width:min(560px,90vw);background:#090b0ff7;backdrop-filter:blur(18px);border:1px solid #edc77699;box-shadow:0 24px 64px #000000cc;padding:20px 22px;display:flex;flex-direction:column;gap:10px;color:#eeeae2}
+.world-waystone-modal header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.world-waystone-modal header strong{font-weight:400;font-size:12px;letter-spacing:.18em;color:#fbf9f1}
+.world-waystone-modal header small{font-size:8px;letter-spacing:.16em;color:#edc776}
+.world-waystone-corridor{font-size:8px;letter-spacing:.16em;color:#9a978f}
+.world-waystone-inscription{margin:0;font-size:11px;line-height:1.65;color:#fbf9f1}
+.world-waystone-note{margin:0;font-size:10px;line-height:1.55;color:#b8b4ab}
+.world-waystone-trace{margin:0;padding:9px 11px;border-left:2px solid #edc77688;background:#ffffff08;font-size:10px;line-height:1.6;color:#e8e4dc}
+.world-waystone-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.world-waystone-actions button{background:#ffffff0d;border:1px solid #ffffff30;color:#fbf9f1;padding:7px 11px;font-size:8px;letter-spacing:.16em;cursor:pointer}
+.world-waystone-actions button:hover{border-color:#edc776aa;background:#edc77622}
+.world-courier-near{position:absolute;left:50%;bottom:184px;transform:translateX(-50%);z-index:9;background:#10131ae6;border:1px solid #d4b483aa;color:#fbf9f1;padding:7px 14px;font-size:8px;letter-spacing:.2em;pointer-events:auto;cursor:pointer}
+.world-station-preview{position:absolute;left:5%;bottom:154px;z-index:9;width:min(360px,88vw);background:#090b0ff2;backdrop-filter:blur(16px);border:1px solid #edc77688;padding:11px 14px;display:flex;flex-direction:column;gap:6px;color:#eeeae2}
+.world-station-preview header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.world-station-preview header strong{font-weight:400;font-size:10px;letter-spacing:.18em;color:#fbf9f1}
+.world-station-preview header small{font-size:7px;letter-spacing:.16em;color:#edc776;text-transform:uppercase}
+.world-station-preview p{margin:0;font-size:9px;line-height:1.5;color:#c9c5bc}
+.world-station-preview-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.world-station-preview-actions button{background:#ffffff0d;border:1px solid #ffffff30;color:#fbf9f1;padding:5px 9px;font-size:7px;letter-spacing:.16em;cursor:pointer}
+.world-station-preview-actions button:hover{border-color:#edc776aa;background:#edc77622}
+.world-walk-couriers{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid #ffffff1a;padding-top:5px;margin-top:2px}
+.world-walk-couriers button{background:#ffffff08;border:1px solid #ffffff24;color:#d6d2c8;padding:4px 7px;font-size:7px;letter-spacing:.15em;cursor:pointer}
+.world-walk-couriers button.witnessed{border-color:#d4b48399;color:#edc776;background:#edc7761a}
+.world-walk-couriers button.active{background:#2c2f36f2;border-color:#fbf9f1;color:#fbf9f1}
+.world-courier-modal{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:32;width:min(560px,90vw);background:#090b0ff7;backdrop-filter:blur(18px);border:1px solid #d4b483aa;box-shadow:0 24px 64px #000000cc;padding:20px 22px;display:flex;flex-direction:column;gap:10px;color:#eeeae2}
+.world-courier-modal header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.world-courier-modal header strong{font-weight:400;font-size:12px;letter-spacing:.18em;color:#fbf9f1}
+.world-courier-modal header small{font-size:8px;letter-spacing:.16em;color:#edc776}
+.world-courier-corridor{font-size:8px;letter-spacing:.16em;color:#9a978f}
+.world-courier-artifact{margin:0;font-size:10px;letter-spacing:.15em;color:#edc776}
+.world-courier-note{margin:0;font-size:11px;line-height:1.65;color:#fbf9f1}
+.world-courier-trace{margin:0;padding:9px 11px;border-left:2px solid #d4b48399;background:#ffffff08;font-size:10px;line-height:1.6;color:#e8e4dc}
+.world-courier-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.world-courier-actions button{background:#ffffff0d;border:1px solid #ffffff30;color:#fbf9f1;padding:7px 11px;font-size:8px;letter-spacing:.16em;cursor:pointer}
+.world-courier-actions button:hover{border-color:#edc776aa;background:#edc77622}
+.world-walk-constellations{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid #ffffff1a;padding-top:5px;margin-top:2px;align-items:center}
+.world-walk-constellations button{background:#ffffff08;border:1px solid #ffffff24;color:#d6d2c8;padding:4px 7px;font-size:7px;letter-spacing:.15em;cursor:pointer}
+.world-walk-constellations button.charted{border-color:#9ec5d6aa;color:#d8e2f0;background:#9ec5d624}
+.world-walk-constellations button.active{background:#2c2f36f2;border-color:#fbf9f1;color:#fbf9f1}
+.world-walk-constellations button.skymap-btn{border-color:#edc77688;color:#edc776;margin-left:auto}
+.world-chime-hud{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #ffffff1a;padding-top:5px;margin-top:2px;font-size:7px;letter-spacing:.15em;color:#b8b4aa}
+.world-chime-hud-actions{display:flex;gap:4px}
+.world-chime-hud button{background:#ffffff08;border:1px solid #ffffff24;color:#edc776;padding:3px 7px;font-size:7px;letter-spacing:.14em;cursor:pointer}
+.world-constellation-modal,.world-skymap-modal{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:33;width:min(640px,92vw);max-height:82vh;overflow-y:auto;background:#080a0ff7;backdrop-filter:blur(18px);border:1px solid #9ec5d6aa;box-shadow:0 24px 64px #000000cc;padding:20px 22px;display:flex;flex-direction:column;gap:10px;color:#eeeae2}
+.world-constellation-modal header,.world-skymap-modal header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.world-constellation-modal header strong,.world-skymap-modal header strong{font-weight:400;font-size:12px;letter-spacing:.18em;color:#fbf9f1}
+.world-constellation-modal header small,.world-skymap-modal header small{font-size:8px;letter-spacing:.16em;color:#9ec5d6}
+.world-constellation-meta{font-size:8px;letter-spacing:.16em;color:#edc776}
+.world-constellation-lore{margin:0;font-size:11px;line-height:1.65;color:#fbf9f1}
+.world-constellation-trace{margin:0;padding:9px 11px;border-left:2px solid #9ec5d699;background:#ffffff08;font-size:10px;line-height:1.6;color:#e8e4dc}
+.world-constellation-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.world-constellation-actions button{background:#ffffff0d;border:1px solid #ffffff30;color:#fbf9f1;padding:7px 11px;font-size:8px;letter-spacing:.16em;cursor:pointer}
+.world-constellation-actions button:hover{border-color:#9ec5d6aa;background:#9ec5d622}
+.world-skymap-svg{width:100%;height:220px;background:#05070b;border:1px solid #ffffff1f}
+.world-skymap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.world-skymap-card{background:#ffffff08;border:1px solid #ffffff22;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.world-skymap-card.charted{border-color:#9ec5d6aa;background:#9ec5d614}
+.world-skymap-card header{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.15em}
+.world-skymap-card p{margin:0;font-size:9px;line-height:1.45;color:#c9c5bc}
+.world-skymap-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.world-skymap-card-actions button{background:#ffffff0d;border:1px solid #ffffff30;color:#fbf9f1;padding:4px 8px;font-size:7px;letter-spacing:.15em;cursor:pointer}
+.world-walk-weather,.world-walk-pilgrimages{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid #ffffff1a;padding-top:5px;margin-top:2px;align-items:center}
+.world-walk-weather button,.world-walk-pilgrimages button{background:#ffffff08;border:1px solid #ffffff24;color:#d6d2c8;padding:4px 7px;font-size:7px;letter-spacing:.15em;cursor:pointer}
+.world-walk-weather button.witnessed,.world-walk-pilgrimages button.completed{border-color:#8fd1b8aa;color:#d8f0e6;background:#8fd1b822}
+.world-walk-weather button.active,.world-walk-pilgrimages button.active{background:#2c2f36f2;border-color:#fbf9f1;color:#fbf9f1}
+.world-walk-weather button.weather-btn,.world-walk-pilgrimages button.pilgrimage-btn{border-color:#edc77688;color:#edc776;margin-left:auto}
+.world-weather-modal,.world-pilgrimage-modal{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:34;width:min(660px,92vw);max-height:82vh;overflow-y:auto;background:#080a0ff7;backdrop-filter:blur(18px);border:1px solid #8fd1b8aa;box-shadow:0 24px 64px #000000cc;padding:20px 22px;display:flex;flex-direction:column;gap:10px;color:#eeeae2}
+.world-weather-modal header,.world-pilgrimage-modal header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.world-weather-modal header strong,.world-pilgrimage-modal header strong{font-weight:400;font-size:12px;letter-spacing:.18em;color:#fbf9f1}
+.world-weather-modal header small,.world-pilgrimage-modal header small{font-size:8px;letter-spacing:.16em;color:#8fd1b8}
+.world-weather-meta,.world-pilgrimage-meta{font-size:8px;letter-spacing:.16em;color:#edc776}
+.world-weather-lore,.world-pilgrimage-lore{margin:0;font-size:11px;line-height:1.65;color:#fbf9f1}
+.world-weather-trace,.world-pilgrimage-trace{margin:0;padding:9px 11px;border-left:2px solid #8fd1b899;background:#ffffff08;font-size:10px;line-height:1.6;color:#e8e4dc}
+.world-weather-grid,.world-pilgrimage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.world-weather-card,.world-pilgrimage-card{background:#ffffff08;border:1px solid #ffffff22;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.world-weather-card.witnessed,.world-pilgrimage-card.completed{border-color:#8fd1b8aa;background:#8fd1b814}
+.world-weather-card header,.world-pilgrimage-card header{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.15em}
+.world-weather-card p,.world-pilgrimage-card p{margin:0;font-size:9px;line-height:1.45;color:#c9c5bc}
+.world-weather-actions,.world-pilgrimage-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.world-weather-actions button,.world-pilgrimage-actions button,.world-weather-card button,.world-pilgrimage-card button{background:#ffffff0d;border:1px solid #ffffff30;color:#fbf9f1;padding:6px 10px;font-size:8px;letter-spacing:.15em;cursor:pointer}
+.world[data-workshop="true"]>.world-walk-hud,.world[data-workshop="true"]>.world-waystone-near,.world[data-workshop="true"]>.world-waystone-modal,.world[data-workshop="true"]>.world-courier-near,.world[data-workshop="true"]>.world-courier-modal,.world[data-workshop="true"]>.world-constellation-modal,.world[data-workshop="true"]>.world-skymap-modal,.world[data-workshop="true"]>.world-weather-modal,.world[data-workshop="true"]>.world-pilgrimage-modal,.world[data-workshop="true"]>.world-station-preview,.world:not([data-waystone=""])>.world-char-picker,.world:not([data-courier=""])>.world-char-picker,.world:not([data-constellation=""])>.world-char-picker,.world[data-skymap="true"]>.world-char-picker,.world[data-weather-modal="true"]>.world-char-picker,.world[data-pilgrimage-modal="true"]>.world-char-picker,.world:not([data-talk=""])>.world-char-picker{visibility:hidden;pointer-events:none}
+
+.world-walk-resonance,.world-walk-commissions{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid #ffffff1a;padding-top:6px}
+.world-walk-resonance button,.world-walk-commissions button{background:#ffffff08;border:1px solid #ffffff24;color:#c9c5bc;padding:3px 6px;font:inherit;font-size:8px;letter-spacing:.14em;cursor:pointer}
+.world-walk-resonance button.sounded,.world-walk-commissions button.completed{border-color:#d8b46aaa;color:#f5e6c4;background:#d8b46a1f}
+.world-walk-resonance button.active,.world-walk-commissions button.active{background:#2c2f36f2;border-color:#fbf9f1;color:#fbf9f1}
+.world-walk-resonance button.resonance-btn,.world-walk-commissions button.commission-btn{border-color:#9ec5d688;color:#d8eef8}
+.world-resonance-modal,.world-commission-modal{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:5;width:min(760px,94vw);max-height:80vh;overflow-y:auto;padding:18px 20px;background:#101014f5;border:1px solid #d8b46a88;box-shadow:0 24px 70px #000c;color:#fbf9f1;display:flex;flex-direction:column;gap:9px}
+.world-resonance-modal header,.world-commission-modal header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #ffffff1f;padding-bottom:7px}
+.world-resonance-modal header strong,.world-commission-modal header strong{font-weight:400;font-size:12px;letter-spacing:.18em}
+.world-resonance-modal header small,.world-commission-modal header small{font-size:8px;letter-spacing:.16em;color:#d8b46a}
+.world-resonance-meta,.world-commission-meta{font-size:8px;letter-spacing:.16em;color:#9ec5d6}
+.world-resonance-lore,.world-commission-lore{margin:0;font-size:11px;line-height:1.65;color:#fbf9f1}
+.world-resonance-trace,.world-commission-trace{margin:0;padding:9px 11px;border-left:2px solid #d8b46a99;background:#ffffff08;font-size:10px;line-height:1.5;color:#dcd8ce}
+.world-resonance-grid,.world-commission-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.world-resonance-card,.world-commission-card{background:#ffffff08;border:1px solid #ffffff22;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.world-resonance-card.sounded,.world-commission-card.completed{border-color:#d8b46aaa;background:#d8b46a14}
+.world-resonance-card header,.world-commission-card header{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.14em;border:0;padding:0}
+.world-resonance-card p,.world-commission-card p{margin:0;font-size:9px;line-height:1.45;color:#c9c5bc}
+.world-resonance-actions,.world-commission-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.world-resonance-actions button,.world-commission-actions button,.world-resonance-card button,.world-commission-card button{background:#ffffff12;border:1px solid #ffffff38;color:#fbf9f1;padding:6px 10px;font:inherit;font-size:8px;letter-spacing:.15em;cursor:pointer;text-align:left}

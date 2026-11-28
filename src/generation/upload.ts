@@ -1,4 +1,15 @@
+import {useActive} from './stores/active';
 export async function uploadMedia(file:File):Promise<{url:string}>{
+const provider=useActive.getState().model.startsWith('kie-')?'kie':'higgsfield';
+if(provider==='kie'){
+ if(file.size>20*1024*1024)throw new Error('Choose a JPG, PNG or WebP smaller than 20 MB.');
+ const form=new FormData();form.set('file',file);
+ const response=await fetch('/api/kie/upload',{method:'POST',body:form,credentials:'same-origin'});
+ const value=await response.json() as {url?:string;error?:string};
+ if(!response.ok||!value.url)throw new Error(value.error||'Kie.ai upload failed.');
+ return {url:value.url};
+}
+
 if(file.size>20*1024*1024)throw new Error('Please choose a file smaller than 20 MB.');
 const form=new FormData();form.set('file',file);
 /* v0.02 fix: the upload endpoint resolves its credential from the SAME provider
@@ -8,7 +19,6 @@ const form=new FormData();form.set('file',file);
    never appeared. Uploads are blob storage, not a renderer, so they are always
    authorised against the default (Higgsfield) session; the owner cookie still
    gates which namespace the blob is written to on the server. */
-const provider='higgsfield';
 const response=await fetch('/api/upload?provider='+provider,{method:'POST',body:form,credentials:'same-origin'});
 const text=await response.text();
 let result:{url?:string;error?:string};

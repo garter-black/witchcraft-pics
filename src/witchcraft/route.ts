@@ -16,7 +16,7 @@
    An unknown path is treated as the studio, never as a 404 page — a mis-typed
    URL degrades to the home surface rather than a dead end. */
 
-export type Route = "home" | "prompts" | "credits" | "free" | "owner";
+export type Route = "home" | "prompts" | "credits" | "free" | "owner" | "providers";
 
 /** Normalise a pathname: collapse slashes, drop the trailing one, lower-case.
     Trailing-slash folding is what makes `/prompts/` refresh behave. */
@@ -81,6 +81,7 @@ export function readRoute(pathname: string = typeof location !== "undefined" ? l
   if (path === "/credits") return "credits";
   if (path === "/free-access") return "free";
   if (path === "/owner") return "owner";
+  if (path === "/providers") return "providers";
   return "home";
 }
 
@@ -90,6 +91,7 @@ export const ROUTE_PATHS: Record<Route, string> = {
   credits: "/credits",
   free: "/free-access",
   owner: "/owner",
+  providers: "/providers",
 };
 
 /* Push a new history entry and render. Every in-app navigation goes through

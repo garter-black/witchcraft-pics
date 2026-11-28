@@ -13,10 +13,27 @@ export type LocalBridgeConfig = {
   fetch?: typeof fetch;
 };
 
+/* v0.03: EVERY local model the catalog offers must resolve to a preset. The
+   previous map listed only the three original models, so selecting Krea 2,
+   FLUX Schnell, LTX 2.3, either H3 mode, ReActor, IPAdapter or Image Edit
+   failed the request with "That model is not a local renderer." - the model
+   appeared in the picker and could never run. The list below is the complete
+   set, and tests/local.test.ts asserts it covers every catalog local model so
+   a new model cannot ship unwired again. */
 const PRESET_IDS: Record<string, LocalPreset> = {
   "local-wan22-i2v": "wan22-i2v",
   "local-wan22-t2v": "wan22-t2v",
   "local-realvis-sdxl": "realvis-sdxl",
+  "local-krea2-turbo": "krea2-turbo",
+  "local-darkbeast-v3-krea2": "darkbeast-v3-krea2",
+  "local-flux-schnell": "flux-schnell",
+  "local-moss-image": "moss-image",
+  "local-ltx23-t2v": "ltx23-t2v",
+  "local-h3-t2v": "h3-t2v",
+  "local-h3-i2v": "h3-i2v",
+  "local-reactor-faceswap": "reactor-faceswap",
+  "local-character-ipadapter": "character-ipadapter",
+  "local-image-edit": "image-edit",
 };
 
 export const LOCAL_REQUEST_PREFIX = "lc:";

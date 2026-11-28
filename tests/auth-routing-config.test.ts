@@ -92,6 +92,8 @@ test("wrangler.jsonc parses and routes /auth/* to the Worker ahead of static ass
   assert.ok(rwf.includes("/auth/*"), "/auth/* must be routed to the Worker (login/logout are Worker paths)");
   assert.ok(rwf.includes("/api/*"), "the existing /api/* guard is preserved");
   assert.ok(rwf.includes("/media/*"), "the existing /media/* guard is preserved");
+  assert.ok(rwf.includes("/*.glb"), "/*.glb must be routed to the Worker for adult-character gating");
+  assert.deepEqual(rwf, ["/api/*", "/media/*", "/auth/*", "/*.glb"]);
 });
 
 test("the auth-routing amendment did not change any other config field", () => {
@@ -106,10 +108,29 @@ test("the auth-routing amendment did not change any other config field", () => {
   assert.equal(cfg.assets.binding, "ASSETS");
   assert.equal(cfg.assets.not_found_handling, "single-page-application");
 
-  // No fake issuer/AUD/hold values may be injected into the active vars block.
-  assert.deepEqual(cfg.vars, { HF_API_BASE_URL: "https://api.higgsfield.ai" });
-  assert.equal("TEAM_DOMAIN" in cfg.vars, false, "no staged TEAM_DOMAIN in active config");
-  assert.equal("ACCESS_AUD" in cfg.vars, false, "no staged ACCESS_AUD in active config");
+  // Deliberate test update, 2026-11-01: the Cloudflare Access identity layer is
+  // now CONFIGURED in the active config (Google sign-in landed), so the old
+  // "no TEAM_DOMAIN/ACCESS_AUD in active config" assertion describes a state
+  // that no longer exists. The guard is kept and strengthened: the vars block
+  // must contain exactly the reviewed keys, the identity values must be real
+  // (not fake placeholders), and no SECRET may ever appear in vars.
+  assert.deepEqual(Object.keys(cfg.vars).sort(), [
+    "ACCESS_AUD",
+    "HF_API_BASE_URL",
+    "OWNER_GOOGLE_EMAILS",
+    "TEAM_DOMAIN",
+  ]);
+  assert.equal(cfg.vars.HF_API_BASE_URL, "https://api.higgsfield.ai");
+  assert.equal(
+    cfg.vars.TEAM_DOMAIN,
+    "https://zwt26420.cloudflareaccess.com",
+    "TEAM_DOMAIN must be the real Access team domain, not a staged placeholder",
+  );
+  assert.match(cfg.vars.ACCESS_AUD, /^[0-9a-f]{64}$/, "ACCESS_AUD must be a real audience tag");
+  assert.equal(cfg.vars.OWNER_GOOGLE_EMAILS, "hecate@witch.codes");
+  for (const secret of ["OWNER_ACCESS_KEY", "KIE_API_KEY", "HIGGSFIELD_API_KEY", "RUNPOD_API_KEY", "SESSION_SECRET"]) {
+    assert.equal(secret in cfg.vars, false, secret + " is a secret and must never be a plaintext var");
+  }
   assert.equal("LOCAL_CLAIM_HOLD" in cfg.vars, false, "no claim-hold var in active config");
 
   assert.deepEqual(cfg.r2_buckets, [{ binding: "MEDIA", bucket_name: "witchcraft-studio-media" }]);

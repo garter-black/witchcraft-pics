@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Static, like robots.txt, because src/app/sitemap.ts is a Next.js convention that
+  `vite build` never emits — it was producing an HTTP 200 HTML page instead of XML.
+
+  ONE bundle serves TWO hostnames, so a build-time constant cannot know the host:
+  src/site.ts resolves SITE_URL from NEXT_PUBLIC_SITE_URL / VERCEL_PROJECT_PRODUCTION_URL
+  and falls back to http://localhost:3000 outside Vercel. Both owned roots are listed
+  here explicitly rather than trusting that fallback.
+
+  Each URL is the site root only: every studio surface (/prompts, /credits, /owner)
+  is client-side state on the same document, and /owner is deliberately excluded
+  (see robots.txt).
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://witchcraft.pics/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://witchcraft.video/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

@@ -25,6 +25,7 @@ export function Topbar({
   accountLabel,
   authenticated,
   ownerConnected,
+  identityConfigured,
 }: {
   view: GalleryView;
   onView: (next: GalleryView) => void;
@@ -41,24 +42,20 @@ export function Topbar({
   accountLabel: string;
   authenticated?: boolean;
   ownerConnected?: boolean;
+  /** True when the server reports Google sign-in configured (identity not "legacy"). */
+  identityConfigured?: boolean;
 }) {
   /* On the local route this control never collects an owner key: a connected
      owner keeps seeing readiness, and an anonymous visitor is sent to the free
      access page to bring their own provider key. */
-  const keyLabel = local
-    ? keyConfigured
-      ? "Studio renderer connected"
-      : "Free access — explore provider signup"
-    : keyConfigured
-      ? "Edit platform key"
-      : "Add platform key";
-  const keyText = local
-    ? keyConfigured
-      ? "Renderer ready"
-      : "Free access"
-    : keyConfigured
-      ? "Your key"
-      : "Add key";
+  /* A local (owner) model has NO visitor-facing key to add — the control that
+     unlocks it is the OWNER SESSION at /owner. Labelling this "Free access" sent
+     people to a provider-signup page for a model that never uses a provider,
+     which is a large part of why a working upload path read as broken. */
+  const keyLabel = keyConfigured
+    ? "Model server connection ready"
+    : "This model is not yet connected on the server. No keys or passwords are required from you.";
+  const keyText = keyConfigured ? "MODEL READY" : "UNAVAILABLE";
   const tabsRef = useRef<HTMLDivElement>(null);
   const [thumb, setThumb] = useState<{ x: number; w: number } | null>(null);
 
@@ -174,9 +171,21 @@ export function Topbar({
 
         {/* The owner cookie and an account principal are separate privileges.
             A connected owner is not signed out just because Access is disabled. */}
-                {ownerConnected || authenticated ? (
+                {/* v0.04: with Google sign-in configured, uploads and the owner's own
+                    renderer need a verified Google principal TOO. The owner chip must
+                    therefore never hide SIGN IN: show the owner chip AND the sign-in
+                    control until the person has actually signed in with Google. */}
+                {identityConfigured && ownerConnected && !authenticated ? (
                   <span className="ohf-key" data-ready="true" role="status">
-                    <span className="ohf-key-text">{ownerConnected ? "Owner connected" : accountLabel}</span>
+                    <span className="ohf-key-text">Owner connected</span>
+                    <span className="ohf-lamp" />
+                  </span>
+                ) : null}
+                {authenticated || (!identityConfigured && ownerConnected) ? (
+                  <span className="ohf-key" data-ready="true" role="status">
+                    <span className="ohf-key-text">
+                      {authenticated ? (ownerConnected ? "Signed in · owner" : accountLabel) : "Owner connected"}
+                    </span>
                     <span className="ohf-lamp" />
                   </span>
                 ) : (
@@ -185,10 +194,10 @@ export function Topbar({
                     className="ohf-key"
                     data-ready="false"
                     onClick={onLogin}
-                    aria-label="Sign in"
-                    title="Sign in"
+                    aria-label={identityConfigured ? "Sign in with Google" : "Sign in"}
+                    title={identityConfigured ? "Sign in with Google" : "Sign in"}
                   >
-                    <span className="ohf-key-text">SIGN IN</span>
+                    <span className="ohf-key-text">{identityConfigured ? "SIGN IN WITH GOOGLE" : "SIGN IN"}</span>
                   </button>
                 )}
               </div>

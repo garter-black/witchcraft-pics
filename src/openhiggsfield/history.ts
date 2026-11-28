@@ -1,6 +1,7 @@
 import { browserLegacy, defaultKv, type Kv, type LegacyStore } from "./idb";
 import { currentEpoch, epochCurrent, type WipeResult } from "@/generation/credential-scope";
 import { runExclusive } from "@/generation/storage-boundary";
+import { getModel } from "@/generation/catalog";
 import type { Surface } from "@/generation/catalog";
 
 export type RunStatus = "running" | "completed" | "failed";
@@ -34,7 +35,10 @@ export interface RunRecord {
 
 export const HISTORY_KEY = "history.v1";
 export const LEGACY_HISTORY_KEY = "openhiggsfield.history.v1";
-const MAX_RECORDS = 60;
+/* Large enough to hold an account's real archive: the gallery is now backed by
+   the server (see fetchKieHistory), so a 60-row cap would silently drop all but
+   the newest 60 of a thousand restored runs. */
+const MAX_RECORDS = 5000;
 
 /* ---------- principal namespacing ----------
 
@@ -136,6 +140,72 @@ export async function wipeHistory(
 
 /** Session rows win on id collision so a generate that landed before IDB
     finished reading is not wiped by the delayed load. */
+/** A finished server-side run, shaped as a history row.
+
+    Server rows carry no browser state: no favourite, no dial snapshot, no
+    artwork fallback. Everything else - what ran, the words, the media - is real
+    and is exactly what was lost when the gallery lived only in IndexedDB. */
+/** The runs this browser stored BEFORE accounts existed.
+
+    They are not attributable to any principal, which is exactly why a normal
+    principal-scoped read refuses them. They are also the only copy of work that
+    was never written to the server, so losing them means losing the work. This
+    read exists so an OWNER-GATED import can adopt them deliberately - never
+    silently, and never for an account that cannot be shown to own this browser.
+    Both stores are read: the IDB generic key and the older localStorage copy. */
+export async function loadUnattributedHistory(kv: Kv = defaultKv(), legacy: LegacyStore | undefined = browserLegacy()): Promise<RunRecord[]> {
+  const rows: RunRecord[] = [];
+  try {
+    rows.push(...(await readIdb(kv, historyKeyFor(undefined))));
+  } catch {
+    /* a denied store contributes nothing */
+  }
+  try {
+    rows.push(...readLegacy(legacy));
+  } catch {
+    /* ditto */
+  }
+  return mergeHistory([], rows);
+}
+
+export function recordFromServer(item: {
+  taskId: string;
+  mode: string;
+  model: string;
+  prompt: string;
+  createdAt: number;
+  results: Array<{ kind: "image" | "video"; url: string }>;
+}): RunRecord {
+  const kind = item.results.some((row) => row.kind === "video") ? "video" : "image";
+  /* Resolve the catalogue entry so the row reads like the one that was pressed.
+     Falling back to the provider id keeps an unknown model honest rather than
+     showing a name we cannot substantiate. */
+  let modelId = item.model;
+  let modelLabel = item.model;
+  try {
+    const entry = getModel(item.model);
+    modelId = entry.id;
+    modelLabel = entry.label;
+  } catch {
+    /* provider id it is */
+  }
+  return {
+    id: `kie:${item.taskId}`,
+    surface: item.mode === "video" ? "video" : "image",
+    modelId,
+    modelLabel,
+    prompt: item.prompt,
+    ratio: item.mode === "video" ? "16 / 9" : "4 / 3",
+    meta: "",
+    kind,
+    urls: item.results.map((row) => row.url),
+    status: "completed",
+    requestId: `kie:${item.taskId}`,
+    art: "",
+    createdAt: item.createdAt,
+  };
+}
+
 export function mergeHistory(stored: RunRecord[], live: RunRecord[]): RunRecord[] {
   const byId = new Map<string, RunRecord>();
   for (const row of [...stored, ...live]) {

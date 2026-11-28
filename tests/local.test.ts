@@ -685,3 +685,73 @@ test("real route: an anonymous browser cannot spend the local GPU", async () => 
   assert.equal(res.status, 401, "local submit still requires an owner session");
   void loginCookie;
 });
+
+/* ------------------------------------------------- model wiring completeness */
+
+test("every local catalog model resolves to a preset (regression)", async () => {
+  /* This is the test that was missing. worker/local.ts previously mapped only
+     the three original models, so Krea 2, FLUX Schnell, LTX 2.3, both H3 modes,
+     ReActor, IPAdapter and Image Edit were offered in the picker and could
+     NEVER run - each one threw "That model is not a local renderer." A model
+     that appears in the UI must be renderable, so coverage is asserted here
+     rather than trusted. */
+  const { LOCAL_MODELS } = await import("../src/generation/catalog/local");
+  const { presetForModel } = await import("../worker/local");
+  const { LOCAL_PRESETS } = await import("../src/generation/local-input");
+
+  assert.ok(LOCAL_MODELS.length >= 12, "the catalog must still expose the full local set");
+  for (const model of LOCAL_MODELS) {
+    let preset: string;
+    assert.doesNotThrow(
+      () => (preset = presetForModel(model.id)),
+      `catalog model ${model.id} has no preset mapping in worker/local.ts`,
+    );
+    assert.ok(
+      (LOCAL_PRESETS as readonly string[]).includes(preset!),
+      `${model.id} maps to "${preset!}", which is not in LOCAL_PRESETS`,
+    );
+    // the preset the catalog advertises must be the one actually built
+    const advertised = (model.settings.preset as { values?: string[] } | undefined)?.values?.[0];
+    if (advertised) {
+      assert.equal(preset!, advertised, `${model.id} advertises "${advertised}" but resolves to "${preset!}"`);
+    }
+  }
+});
+
+test("every advertised local model builds a real ComfyUI graph", async () => {
+  /* Resolving a preset is not enough - the graph built from it must be a valid
+     ComfyUI prompt. Catches a preset wired to a graph builder that throws. */
+  const { LOCAL_MODELS } = await import("../src/generation/catalog/local");
+  const { toLocalJob } = await import("../worker/local-poll");
+
+  for (const model of LOCAL_MODELS) {
+    const needsStart = Boolean((model.roles as Record<string, number> | undefined)?.start);
+    const needsRef = Boolean((model.roles as Record<string, number> | undefined)?.reference);
+    const media: Record<string, { id: string; url: string }[]> = {};
+    if (needsStart) media.start = [{ id: "1", url: `${ORIGIN}/media/aaaaaaaaaaaaaaaa/11111111-2222-3333-4444-555555555555.png` }];
+    if (needsRef) media.reference = [{ id: "2", url: `${ORIGIN}/media/aaaaaaaaaaaaaaaa/22222222-2222-3333-4444-555555555555.png` }];
+
+    const job = toLocalJob(
+      {
+        model: model.id,
+        prompt: { text: "a candid editorial photograph, natural light" },
+        media,
+        settings: {},
+      },
+      ORIGIN,
+    );
+    const nodes = Object.values(job.graph) as any[];
+    assert.ok(nodes.length > 3, `${model.id} produced a graph with only ${nodes.length} nodes`);
+    for (const node of nodes) {
+      assert.ok(node.class_type, `${model.id} produced a node without class_type`);
+      assert.ok(node.inputs, `${model.id} produced a node without inputs`);
+    }
+    /* The terminal node differs by media type: stills end in SaveImage, and
+       video ends in VHS_VideoCombine (wan22) or CreateVideo (ltx/h3). Asserting
+       only on SaveImage/CreateVideo wrongly failed wan22 — the check must know
+       every terminal node the graph builders actually emit. */
+    const TERMINAL = new Set(["SaveImage", "SaveWEBM", "SaveAnimatedWEBP", "VHS_VideoCombine", "CreateVideo", "SaveAudio"]);
+    const saver = nodes.some((n) => TERMINAL.has(String(n.class_type)));
+    assert.ok(saver, `${model.id} produced a graph with no terminal output node`);
+  }
+});

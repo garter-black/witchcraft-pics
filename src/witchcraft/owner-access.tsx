@@ -1,133 +1,67 @@
-/* The private owner sign-in surface at /owner.
-
-   This is the ONLY place the studio owner connects their own renderer. It is
-   deliberately kept off the public nav and is not linked from the studio, the
-   world, the gallery or /free-access. Reaching it means typing the URL.
-
-   What this is and is not:
-   - It is an owner-only connection form for the studio's own machine. It is NOT
-     user/account media isolation; the separate media-access privacy gap is
-     unrelated to this page and is not fixed by moving the control here.
-   - Route obscurity is not authentication. The real check stays server-side:
-     POST /api/credentials?provider=local compares the submitted key and refuses
-     a wrong one. This page only collects the secret into a password input.
-   - The key is never displayed, echoed, logged, or stored in this component
-     beyond the request. The field is always empty on load.
-
-   A visitor without the owner key should use /free-access instead.
-
-   Crawler handling: the served document is a single index.html, so a server
-   X-Robots-Tag per-path is not available on this static surface. Instead this
-   component installs a real <meta name="robots"> lifecycle for the lifetime of
-   the route: noindex,nofollow is injected on mount and removed on unmount, so
-   the tag is present exactly while /owner is rendered and cannot leak onto the
-   public studio. This is defence-in-depth for discovery, NOT authentication —
-   the route is a dedicated sign-in page, not an auth boundary. */
-
-import { useEffect, useState, type FormEvent } from "react";
-
-import { connectStudioOwner } from "@/generation/actions";
-
-/** Manage the document's robots meta for one surface. Creates a tagged tag and
-    restores the previous content on cleanup, so the policy never outlives the
-    route that asked for it. */
-function useRobotsMeta(content: string) {
-  useEffect(() => {
-    const head = document.head;
-    const existing = head.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    const prior = existing?.getAttribute("content") ?? null;
-    const meta = existing ?? head.appendChild(document.createElement("meta"));
-    meta.setAttribute("name", "robots");
-    meta.setAttribute("content", content);
-    return () => {
-      if (prior === null) meta.remove();
-      else meta.setAttribute("content", prior);
-    };
-  }, [content]);
-}
-
-export function OwnerAccess() {
-  const [ownerKey, setOwnerKey] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-
-  useRobotsMeta("noindex, nofollow");
-
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!ownerKey.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await connectStudioOwner(ownerKey.trim());
-      setOwnerKey("");
-      setDone(true);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "That owner key was not accepted.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <main className="wc-owner" aria-labelledby="wc-owner-title">
-      <a className="wc-owner-back" href="/">
-        ← BACK TO WITCHCRAFT
-      </a>
-
-      <div className="wc-owner-panel">
-        <span className="wc-owner-eyebrow">OWNER ACCESS</span>
-        <h1 id="wc-owner-title">Owner sign-in</h1>
-        <p className="wc-owner-copy">
-          This page connects the studio's own renderer. It is for the studio owner. Visitors do
-          not need it — see{" "}
-          <a className="wc-owner-inline-link" href="/free-access">
-            free access
-          </a>{" "}
-          to explore provider signup options for your own account.
-        </p>
-
-        <form className="wc-owner-form" onSubmit={(event) => void onSubmit(event)}>
-          <label className="wc-owner-field">
-            <span className="wc-owner-label">Studio owner key</span>
-            <input
-              className="wc-owner-input"
-              name="owner_key"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              value={ownerKey}
-              onChange={(event) => setOwnerKey(event.target.value)}
-              placeholder="Paste the owner key"
-              aria-describedby="wc-owner-hint"
-            />
-          </label>
-          <p id="wc-owner-hint" className="wc-owner-hint">
-            Use your studio owner key to start an owner session. The field is cleared after a
-            successful connection.
-          </p>
-
-          {error && (
-            <div className="wc-owner-alert" role="alert">
-              {error}
-            </div>
-          )}
-          {done && !error && (
-            <div className="wc-owner-ok" role="status">
-              Owner session connected. You can return to the{" "}
-              <a className="wc-owner-inline-link" href="/">
-                studio
-              </a>
-              .
-            </div>
-          )}
-
-          <button className="wc-owner-submit" type="submit" disabled={busy || !ownerKey.trim()}>
-            {busy ? "Connecting…" : "Connect the studio"}
-          </button>
-        </form>
-      </div>
-    </main>
-  );
+import {useEffect,useState} from 'react';
+import {fetchIdentity} from '@/generation/identity';
+type Media={key:string;owner:string;size:number;type:string;uploaded?:string};
+type Job={owner:string;taskId:string;createdAt:number;prompt:string;model:string;status:string;resultKeys:Array<{key:string;kind:string}>};
+export function OwnerAccess(){
+ const [message,setMessage]=useState('Verifying owner Google sign-in…');
+ const [media,setMedia]=useState<Media[]>([]);
+ const [jobs,setJobs]=useState<Job[]>([]);
+ const [cursor,setCursor]=useState<string|null>(null);
+ const [fetching,setFetching]=useState(false);
+ async function fetchMedia(next?:string){
+  setFetching(true);
+  try{
+   const response=await fetch('/api/admin/media'+(next?'?cursor='+encodeURIComponent(next):''),{credentials:'same-origin'});
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'Media library unavailable.');
+   setMedia(items=>next?[...items,...(result.items||[])]:result.items||[]);
+   setCursor(result.cursor||null);
+  }catch(e){setMessage(e instanceof Error?e.message:String(e));}
+  finally{setFetching(false);}
+ }
+ useEffect(()=>{
+  let active=true;
+  void (async()=>{
+   const identity=await fetchIdentity();
+   if(!active)return;
+   if(identity.status!=='authenticated'){setMessage('Sign in with Google to access the owner library.');return;}
+   const [review]=await Promise.all([
+    fetch('/api/kie/admin',{credentials:'same-origin'}).then(r=>r.json().then(data=>({ok:r.ok,data}))).catch(()=>({ok:false,data:{error:'Kie.ai review is unavailable.'}}))
+   ]);
+   if(!active)return;
+   if(!review.ok){setMessage(review.data.error||'This Google account is not authorized to review stored media.');return;}
+   setJobs(review.data.items||[]);setMessage('Owner Google account verified · read-only media review');
+   await fetchMedia();
+  })();
+  return()=>{active=false};
+ },[]);
+ return <main className="wc-owner" aria-label="Owner media review"><a href="/">← BACK TO WITCHCRAFT</a>
+  <div className="wc-owner-panel" style={{maxWidth:1120}}>
+   <span className="wc-owner-eyebrow">WITCHCRAFT · OWNER</span>
+   <h1>Stored creations</h1><p role="status">{message}</p>
+   <p>Read-only administrator view of files stored on Witchcraft servers, including customer uploads and generated images/videos. Other Google users cannot view each other's libraries.</p>
+   {jobs.length>0&&<section><h2>Recent Kie.ai creations</h2>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:12}}>
+     {jobs.slice(0,50).map(job=><article key={job.taskId} style={{border:'1px solid #444',padding:12,borderRadius:8}}>
+      <div>{job.resultKeys?.[0]?.key&&job.resultKeys?.[0]?.kind==='image'
+       ?<img loading="lazy" style={{width:'100%',borderRadius:6}} src={'/api/admin/media/file?key='+encodeURIComponent(job.resultKeys[0].key)} alt="Stored customer creation"/>
+       :<span>{job.resultKeys?.[0]?.kind==='video'?'Video file':job.status}</span>}</div>
+      <p>{job.prompt}</p><small>{job.model} · {new Date(job.createdAt).toLocaleString()} · {job.owner}</small>
+     </article>)}
+    </div>
+   </section>}
+   {media.length>0&&<section><h2>Files in private server storage</h2>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12}}>
+     {media.map(obj=><article key={obj.key} style={{border:'1px solid #444',padding:8,borderRadius:8,wordBreak:'break-all'}}>
+      {/\.(png|jpg|jpeg|webp)$/.test(obj.key)?
+       <img loading="lazy" style={{width:'100%',borderRadius:6}} alt="Uploaded or generated media" src={'/api/admin/media/file?key='+encodeURIComponent(obj.key)}/>:
+       <a href={'/api/admin/media/file?key='+encodeURIComponent(obj.key)} target="_blank" rel="noreferrer">Open video</a>}
+      <small>{obj.owner} · {Math.round(obj.size/1024)} KB</small>
+     </article>)}
+    </div>
+    {cursor&&<button disabled={fetching} onClick={()=>void fetchMedia(cursor)}>Load more stored media</button>}
+   </section>}
+   <p><a href="/providers">Provider connections</a></p>
+  </div>
+ </main>;
 }
